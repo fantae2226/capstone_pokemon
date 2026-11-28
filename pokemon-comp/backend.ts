@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import { randomInt } from 'crypto';
 import supabase from './supabaseClient.ts';
 import supabaseAdmin from './supabaseAdmin.ts';
 import  makeVerifierClient  from './supabaseVerifier.ts';
@@ -292,6 +293,109 @@ app.get('/teams/:id', async(req, res) => {
     }
 
     res.json(data);
+})
+
+
+//creates a share code for one of the logged in user's teams, or returns the already existing one if it has it
+app.post('/teams/:id/share', async (req, res) => {
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    if(!token) return res.status(401).json({error: 'Not Logged In'});
+
+    const { data: {user}, error: authError } = await supabaseAdmin.auth.getUser(token);
+    if(authError || !user) return res.status(401).json({error: 'Invalid Session'});
+
+    const { data: team, error: teamError } = await supabaseAdmin
+        .from('teams')
+        .select('id, share_code')
+        .eq('id', req.params.id)
+        .eq('user_id', user.id)
+        .single();
+    if(teamError || !team){
+        return res.status(404).json({error: 'Team not found'});
+    }
+
+    //if we made the team code already, just send it back
+    if(team.share_code){
+        return res.json({share_code : team.share_code});
+    }
+
+    //try a few times in case random code is taken by another team
+    for(let attempt = 0; attempt < 5; attempt++){
+        const code = String(randomInt(0, 1_000_000_000_000)).padStart(12, '0');
+        const {error} = await supabaseAdmin
+            .from('teams')
+            .update({share_code: code})
+            .eq('id', team.id);
+        
+        if(!error) return res.json({share_code: code});
+
+        //23505 = unique violation meaning code was taken, if its not this error than its a real error we need to break out of the loop for
+        if(error.code !== '23505'){
+            console.error('Error creating share code: ', error);
+            return res.status(400).json({error: error.message});
+        }
+    }
+
+    res.status(500).json({error: 'Could not create a share code'});
+});
+
+//copies a shared team (and its pokemon) into the logged in user's team
+app.post('/teams/import', async (req, res) => {
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    if(!token) return res.status(401).json({error: 'Not Logged In'});
+
+    const { data: {user}, error: authError } = await supabaseAdmin.auth.getUser(token);
+    if(authError || !user) return res.status(401).json({error: 'Invalid Session'});
+
+    //strip spaces/dashes so "1234 5678 9101" works too
+    const code = String(req.body.code ?? '').replace(/\D/g, '');
+    if(!/^\d{12}$/.test(code)){
+        return res.status(400).json({error: 'Share codes are 12 digits'});
+    }
+
+    const {data: original, error: findError} = await supabaseAdmin
+        .from('teams')
+        .select('name, team_pokemon(*)')
+        .eq('share_code', code)
+        .single();
+    if(findError || !original){
+        return res.status(404).json({error: 'No team has that code'});
+    }
+
+    const now = new Date().toISOString();
+    const {data: newTeam, error: createError} = await supabaseAdmin
+        .from('teams')
+        .insert({
+            user_id: user.id,
+            name: original.name,
+            created_at: now,
+            updated_at: now
+        })
+        .select()
+        .single();
+    
+    if(createError || !newTeam){
+        console.error('Error importing team: ', createError);
+        return res.status(400).json({error: createError?.message ?? 'Could not import team'}); 
+    }
+
+    //same pokemon rows, but pointing at the new team (drop the old row id + team id)
+    const rows = (original.team_pokemon ?? []).map( ({id, team_id, ...rest}: any) => ({
+        ...rest,
+        team_id: newTeam.id
+    }));
+
+    if(rows.length > 0){
+        const {error: copyError} = await supabaseAdmin.from('team_pokemon').insert(rows);
+        if(copyError){
+            //don't leave an empty half-imported team behind to cause errors later
+            await supabaseAdmin.from('teams').delete().eq('id', newTeam.id);
+            console.error('Error copying pokemon: ', copyError);
+            return res.status(400).json({error: copyError.message});
+        }
+    }
+
+    res.json({...newTeam, team_pokemon: rows});
 })
 
 
