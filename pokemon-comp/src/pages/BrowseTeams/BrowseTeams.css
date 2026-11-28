@@ -30,6 +30,37 @@
     text-transform: uppercase;
 }
 
+.browse_teams_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.import_form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.import_input {
+    height: 44px;
+    width: 280px;
+    padding: 0 14px;
+    background: var(--pc-panel-2);
+    color: var(--pc-text);
+    border: 1px solid #2c3a55;
+    font-family: var(--pc-font-mono);
+    font-size: 17px;
+    letter-spacing: 1px;
+}
+
+.import_error {
+    width: 100%;
+    color: var(--pc-red-text);
+    font-size: 13px;
+}
+
 .teams_container {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));   /* was repeat(auto-fill, minmax(460px, 1fr)) */

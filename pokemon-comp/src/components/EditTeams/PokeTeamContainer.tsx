@@ -12,16 +12,18 @@ interface PokeTeamContainerProps {
     last_modified: Date;
     pokemon?: (PokemonImage | null)[];
     onDelete: (id: string) => void;
+    onShare: (id: string) => Promise<string | null>;
 }
 
 const TEAM_SIZE = 6;
 
-export default function PokeTeamContainer({id, title, last_modified, pokemon = [], onDelete} : PokeTeamContainerProps) {
+export default function PokeTeamContainer({id, title, last_modified, pokemon = [], onDelete, onShare} : PokeTeamContainerProps) {
     
     const navigate = useNavigate();
     const slots = Array.from({length: TEAM_SIZE}, (_, i) => pokemon[i] ?? null);
     const filled = slots.filter(Boolean).length;
     const [confirming, setConfirming] = useState(false);
+    const [shareCode, setShareCode] = useState<string | null>(null);
 
     return(
         <div className='team_container pc-cut'>
@@ -62,9 +64,21 @@ export default function PokeTeamContainer({id, title, last_modified, pokemon = [
                         <button className="confirm_delete_btn" onClick={() => onDelete(id)}>Delete team</button>
                     </span>
                 </div>
+            ) : shareCode ? (
+                <div className="team_container_share">
+                    <span>
+                        Share code
+                        <span className="team_container_code pc-mono">{shareCode.match(/.{1,4}/g)?.join(' ')}</span>
+                    </span>
+                    <span className="team_container_confirm_btns">
+                        <button className="edit_btn" onClick={() => navigator.clipboard.writeText(shareCode)}>Copy</button>
+                        <button className="keep_btn" onClick={() => setShareCode(null)}>Done</button>
+                    </span>
+                </div>
             ) : (
                 <div className="team_container_actions">
                     <button className='edit_btn' onClick={() => navigate(`/team-viewer/${id}`)}>Edit</button>
+                    <button className='edit_btn' onClick={async () => setShareCode(await onShare(id))}>Share</button>
                     <button className='delete_btn' onClick={() => setConfirming(true)}>Delete</button>
                 </div>
             )}

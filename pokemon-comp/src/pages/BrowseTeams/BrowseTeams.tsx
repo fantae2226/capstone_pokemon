@@ -1,5 +1,5 @@
 import { HexagonBackground } from "@/components/animate-ui/components/backgrounds/hexagon"
-import { useState, useEffect } from "react"
+import { useState, useEffect, type SubmitEvent } from "react"
 import axios from "axios"
 import supabase from "@/lib/supabase"
 import PokeTeamContainer from "@/components/EditTeams/PokeTeamContainer"
@@ -30,13 +30,9 @@ function rowToSprite(row: any): PokemonImage {
 
 //page that holds all of a users teams
 export default function BrowseTeams(){
-    // const [teams, setTeams] = useState<PokemonTeam[]>([
-    //     { id: '1', title: 'Rain Team', last_modified: new Date(), pokemon: [] },
-    //     { id: '2', title: 'Sun Team',  last_modified: new Date(), pokemon: [] },
-    // ]);
-    // const [numId, setNumId] = useState<string>('3'); //just for testing
-
     const [teams, setTeams] = useState<PokemonTeam[]>([]);
+    const [importCode, setImportCode] = useState('');
+    const [importError, setImportError] = useState('');
 
     //quick function to do session checking
     async function authHeader(){
@@ -108,6 +104,33 @@ export default function BrowseTeams(){
         }
     }
 
+    //function to import a team from a share code
+    async function importTeam(e: SubmitEvent<HTMLFormElement>) {
+        e.preventDefault();
+        setImportError('');
+
+        try{
+            const res = await axios.post(`${API}/teams/import`, {code: importCode}, {headers: await authHeader()});
+            setTeams(prev => [...prev, rowToTeam(res.data)]);
+            setImportCode('');
+        } catch (error){
+            setImportError(axios.isAxiosError(error) && error.response?.data?.error
+            ? error.response.data.error
+            : 'Could not import team');
+        }
+    }
+
+    //function to get/make team share code
+    async function shareTeam(id: string): Promise<string | null> {
+        try{
+            const res = await axios.post(`${API}/teams/${id}/share`, {}, {headers: await authHeader()});
+            return res.data.share_code;
+        } catch(error) {
+            console.error('Could not share team', error);
+            return null;
+        }
+    }
+
     //jsx will contain team container blocks using poketeam container
     return(
         <div className="relative min-h-screen">
@@ -122,9 +145,23 @@ export default function BrowseTeams(){
                                 {teams.length} {teams.length === 1 ? 'team' : 'teams'}
                             </h1>
                         </div>
-                        <button className="add_btn pc-btn pc-btn-primary" onClick={addTeam}>
-                            Add Team
-                        </button>
+                        <div className="browse_teams_actions">
+                            <form className="import_form" onSubmit={importTeam}>
+                                <input
+                                    className="import_input"
+                                    value={importCode}
+                                    onChange={e => setImportCode(e.target.value)}
+                                    placeholder="Enter team code"
+                                    inputMode="numeric"
+                                    maxLength={14}
+                                />
+                                <button type="submit" className="pc-btn">Import</button>
+                                {importError && <span className="import_error">{importError}</span>}
+                            </form>
+                            <button className="add_btn pc-btn pc-btn-primary" onClick={addTeam}>
+                                Add Team
+                            </button>
+                        </div>
                     </div>
                     <div className="teams_container">
                         {teams.map(team => (
@@ -135,6 +172,7 @@ export default function BrowseTeams(){
                                 last_modified={team.last_modified}
                                 pokemon={team.pokemon}
                                 onDelete={deleteTeam}
+                                onShare={shareTeam}
                             />
                         ))}
                     </div>

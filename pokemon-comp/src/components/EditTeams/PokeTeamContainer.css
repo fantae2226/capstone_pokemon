@@ -138,6 +138,27 @@
   color: #ffffff;
 }
 
+/* share code panel */
+.team_container_share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 24px 22px;
+  padding: 12px 14px;
+  background: #141c2a;
+  border-left: 3px solid var(--pc-blue);
+  font-size: 14px;
+}
+
+.team_container_code {
+  margin-left: 10px;
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: #8cc0f4;
+}
+
 @media (max-width: 640px) {
   .team_container_sprites {
     grid-template-columns: repeat(3, 1fr);
