@@ -1,8 +1,9 @@
 import './App.css'
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.tsx';
-import { ProtectedRoute, PublicOnlyRoute } from './components/RouteGuards.tsx';
+import { ProtectedRoute, PublicOnlyRoute, AdminRoute } from './components/RouteGuards.tsx';
 import LoginSignup from './pages/LoginSignup/LoginSignup.tsx';
+import AdminLogin from './pages/Admin/AdminLogin.tsx';
 import Dashboard from './pages/Dashboard/Dashboard';
 import UserSettings from './pages/UserSettings/UserSettings.tsx';
 import TeamViewer from './pages/TeamViewer/TeamViewer.tsx';
@@ -25,6 +26,13 @@ function App() {
             <Route path='/user-settings' element={<UserSettings />} />
             <Route path='/team-viewer/:teamId' element={<TeamViewer />} />
             <Route path='/browse-teams' element={<BrowseTeams />} />
+          </Route>
+
+          {/* no guard: an already logged in user still needs to be able to enter a work id */}
+          <Route path="/admin/login" element={<AdminLogin />} />
+
+          <Route element={<AdminRoute />}>
+            <Route path="/admin" element={<div>Admin users page goes here</div>} />
           </Route>
           
         </Routes>

@@ -2,6 +2,7 @@ import { HexagonBackground } from '../../components/animate-ui/components/backgr
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/animate-ui/components/radix/tabs';
 import pokeball from '../../assets/Pokeball.png';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import supabase from '@/lib/supabase';
 import { validateEmail, validatePassword } from '@/lib/validation';
 
@@ -145,6 +146,7 @@ export default function LoginSignup() {
                                     />
                                     {loginError && <p className="login-error" role="alert">{loginError}</p>}
                                     <button type="submit" className="login-submit-btn pc-btn pc-btn-primary">Login</button>
+                                    <Link to="/admin/login" className="login-switch-link">Admin login</Link>
                                 </form>
                             </TabsContent>
 

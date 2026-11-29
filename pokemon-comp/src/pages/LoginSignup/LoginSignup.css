@@ -227,6 +227,18 @@
     border-left: 4px solid var(--pc-blue);
 }
 
+.login-switch-link {
+    align-self: center;
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--pc-blue-text);
+    text-decoration: none;
+}
+
+.login-switch-link:hover {
+    text-decoration: underline;
+}
+
 /* ---------- narrow screens: back to smaller padding so it fits ---------- */
 
 @media (max-width: 640px) {
