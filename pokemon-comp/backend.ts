@@ -506,9 +506,208 @@ app.put('/teams/:id', async (req, res) => {
     }
 
     res.json({message: 'Team Saved'});
-})
+});
+
+/**
+ * ADMIN CALLS
+ */
+
+//true if this user is an admin AND the work id they gave matches theirs
+async function workIdMatches(userId: string, workId: unknown){
+    const given = String(workId ?? '').trim();
+    if(given === '') return false;
+
+    const {data: row} = await supabaseAdmin
+        .from('users')
+        .select('work_id')
+        .eq('id', userId)
+        .single();
+    
+    return row?.work_id != null && String(row.work_id) === given;
+}
+
+//runs at the start of every admin route. returns the admin user, or sends the error response itself and returns null
+async function requireAdmin(req: express.Request, res: express.Response){
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    if(!token){
+        res.status(401).json({error: 'Not Logged In'});
+        return null;
+    }
+
+    const { data: {user}, error: authError } = await supabaseAdmin.auth.getUser(token);
+    if(authError || !user){
+        res.status(401).json({error: 'Invalid Session'});
+        return null;
+    }
+
+    if(!(await workIdMatches(user.id, req.headers['x-work-id']))){
+        res.status(403).json({error: 'Admin access only'});
+        return null;
+    }
+
+    return user;
+}
+
+//admin login: checks email + password + work id. only hands out a session if all three are right
+app.post('/admin/login', async (req, res) => {
+    const { email, password, workId } = req.body;
+    const fail = () => res.status(401).json({error: 'Invalid credentials'});
+
+    if(typeof email !== 'string' || typeof password !== 'string') return fail();
+
+    const { data, error } = await makeVerifierClient().auth.signInWithPassword({
+        email: email.trim(),
+        password: password
+    });
+
+    if(error || !data.session) return fail();
+
+    if(!(await workIdMatches(data.user.id, workId))){
+        //password was right but work id was not -> kill session we just made
+        await supabaseAdmin.auth.admin.signOut(data.session.access_token);
+        return fail();
+    }
+
+    res.json({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token
+    });
+});
+
+//lets the frontend check if the current seesion is still a valid admin (used by the route guard)
+app.get('/admin/me', async (req, res) => {
+    const admin = await requireAdmin(req, res); 
+    if(!admin) return;
+
+    res.json({id: admin.id, email: admin.email});
+});
+
+//all users with team counts and member-since dates
+app.get('/admin/users', async (req, res) => {
+    const admin = await requireAdmin(req, res);
+    if(!admin) return;
+
+    const {data: users, error: usersError} = await supabaseAdmin
+        .from('users')
+        .select('id, username, email, work_id');
+    
+    const {data: teams, error: teamsError} = await supabaseAdmin
+        .from('teams')
+        .select('user_id');
+    
+    const {data: authData, error: listError} = await supabaseAdmin.auth.admin.listUsers({perPage: 1000});
+
+    if(usersError || teamsError || listError){
+        console.error('Error loading users: ', usersError ?? teamsError ?? listError);
+        return res.status(400).json({error: 'Could not load users'});
+    }
+
+    //count teams per user id
+    const teamCounts: Record<string, number> = {};
+    (teams ?? []).forEach(t => {
+        teamCounts[t.user_id] = (teamCounts[t.user_id] ?? 0) + 1;
+    });
+
+    //member since lives in supabase auth, not the users table
+    const joined = new Map(authData.users.map(u => [u.id, u.created_at]));
+
+    res.json((users ?? []).map(u => ({
+        id: u.id,
+        username: u.username,
+        email: u.email,
+        is_admin: u.work_id != null,
+        member_since: joined.get(u.id) ?? null,
+        team_count: teamCounts[u.id] ?? 0
+    })));
+});
+
+//one user's info + all their teams (with sprite data, same shape as GET /teams)
+app.get('/admin/users/:id/teams', async (req, res) => {
+    const admin = await requireAdmin(req, res);
+    if(!admin) return;
+
+    const {data: profile, error: profileError} = await supabaseAdmin
+        .from('users')
+        .select('id, username, email, work_id')
+        .eq('id', req.params.id)
+        .single();
+    
+    if(profileError || !profile){
+        return res.status(404).json({error: 'User not found'});
+    }
+
+    const {data: teams, error} = await supabaseAdmin
+        .from('teams')
+        .select('*, team_pokemon(slot, species_id, shiny, gender)')
+        .eq('user_id', req.params.id)
+        .order('updated_at', {ascending: false});
+    
+    if(error){
+        console.error('Error getting user teams: ', error);
+        return res.status(400).json({error: error.message});
+    }
+
+    res.json({
+        user: {
+            id: profile.id,
+            username: profile.username,
+            email: profile.email,
+            is_admin: profile.work_id != null
+        },
+        teams
+    });
+});
 
 
+//delets a (non-admin) user. cascades remove their users row, teams, and team pokemon
+app.delete('/admin/users/:id', async (req, res) => {
+    const admin = await requireAdmin(req, res);
+    if(!admin) return;
+
+    const {data: target, error: targetError} = await supabaseAdmin
+        .from('users')
+        .select('work_id')
+        .eq('iq', req.params.id)
+        .single();
+    if(targetError || !target){
+        return res.status(404).json({error: 'User not found'});
+    }
+
+    //blocks deleting other admins and yourself since you have to be an admin to access this route
+    if(target.work_id != null){
+        return res.status(403).json({error: 'Admins cannot be deleted'});
+    }
+
+    const {error} = await supabaseAdmin.auth.admin.deleteUser(req.params.id);
+    if(error){
+        console.error('Error deleting user: ', error);
+        return res.status(400).json({error: error.message});
+    }
+
+    res.json({message: 'User deleted'});
+});
+
+//deletes any team (no owner check, admin only)
+app.delete('/admin/teams/:id', async (req, res) => {
+    const admin = await requireAdmin(req, res);
+    if(!admin) return;
+    
+    const {data, error} = await supabaseAdmin
+        .from('teams')
+        .delete()
+        .eq('id', req.params.id)
+        .select();
+    if(error){
+        console.error('Error deleting team: ', error);
+        return res.status(400).json({error: error.message});
+    }
+
+    if(!data || data.length === 0){
+        return res.status(404).json({error: 'Team not found'});
+    }
+
+    res.json({message: 'Team deleted'});
+});
 
 //starts server on backend port
 app.listen(PORT, () => {
