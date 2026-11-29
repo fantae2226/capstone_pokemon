@@ -1,0 +1,138 @@
+.admin_users {
+    max-width: 1760px;
+    margin: 0 auto;
+    padding: 36px 32px 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.admin_users_header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.admin_users_label {
+    font-size: 14px;
+    color: var(--pc-red-text);
+}
+
+.admin_users_count {
+    margin: 2px 0 0;
+    font-size: 26px;
+    font-weight: 500;
+}
+
+.admin_search {
+    height: 44px;
+    width: 420px;
+    max-width: 100%;
+    padding: 0 14px;
+    background: var(--pc-panel-2);
+    color: var(--pc-text);
+    border: 1px solid #2c3a55;
+    font-size: 16px;
+}
+
+.admin_search:focus {
+    outline: none;
+    border-color: var(--pc-blue);
+}
+
+.admin_error {
+    margin: 0;
+    color: var(--pc-red-text);
+}
+
+/* ---------- table ---------- */
+
+.admin_table_panel {
+    padding: 8px 24px 24px;
+    overflow-x: auto;
+}
+
+.admin_table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: separate;
+    border-spacing: 0 4px;   /* 4px gap between rows */
+}
+
+.admin_table th {
+    height: 44px;
+    padding: 0 16px;
+    text-align: left;
+    font-family: var(--pc-font-pixel);
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--pc-text-muted);
+    white-space: nowrap;
+}
+
+.admin_table th.th_num,
+.admin_num {
+    text-align: right;
+}
+
+/* each row is a paper strip */
+.admin_table tbody tr {
+    cursor: pointer;
+}
+
+.admin_table tbody td {
+    height: 64px;
+    padding: 0 16px;
+    font-size: 16px;
+    color: var(--pc-paper-text);
+    background-color: var(--pc-paper);
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px, transparent 19px,
+        var(--pc-paper-line) 19px, var(--pc-paper-line) 20px
+    );
+    transition: background-color 0.1s ease;
+}
+
+.admin_table tbody tr:hover td {
+    background-color: #d3cbb8;
+}
+
+.admin_username {
+    font-size: 18px;
+    font-weight: 500;
+}
+
+/* dark action block slanting into the paper row */
+.admin_table tbody td.admin_actions,
+.admin_table tbody tr:hover td.admin_actions {
+    width: 1%;
+    white-space: nowrap;
+    padding: 0 18px 0 34px;
+    color: var(--pc-text);
+    background-color: var(--pc-panel-2);
+    background-image: none;
+    clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%);
+    cursor: default;
+}
+
+.admin_confirm {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.admin_badge {
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--pc-red-text);
+}
+
+.admin_empty {
+    margin: 18px 0 4px;
+    text-align: center;
+    color: var(--pc-text-muted);
+}

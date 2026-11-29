@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext.tsx';
 import { ProtectedRoute, PublicOnlyRoute, AdminRoute } from './components/RouteGuards.tsx';
 import LoginSignup from './pages/LoginSignup/LoginSignup.tsx';
 import AdminLogin from './pages/Admin/AdminLogin.tsx';
+import AdminUsers from './pages/Admin/AdminUsers.tsx';
 import Dashboard from './pages/Dashboard/Dashboard';
 import UserSettings from './pages/UserSettings/UserSettings.tsx';
 import TeamViewer from './pages/TeamViewer/TeamViewer.tsx';
@@ -32,7 +33,7 @@ function App() {
           <Route path="/admin/login" element={<AdminLogin />} />
 
           <Route element={<AdminRoute />}>
-            <Route path="/admin" element={<div>Admin users page goes here</div>} />
+            <Route path="/admin" element={<AdminUsers />} />
           </Route>
           
         </Routes>

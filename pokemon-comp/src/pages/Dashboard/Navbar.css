@@ -55,6 +55,15 @@
     border-bottom-color: var(--pc-blue-text);
 }
 
+.nav_link button.admin_link {
+    color: var(--pc-red-text);
+}
+
+.nav_link button.admin_link.active {
+    color: var(--pc-red-text);
+    border-bottom-color: var(--pc-red-text);
+}
+
 .user_wrapper{
     display: flex;
     align-items: center;

@@ -2,6 +2,7 @@ import User from '@/assets/User.png'
 import Pokeball from '@/assets/Pokeball.png'
 import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom';
+import { WORK_ID_KEY } from '@/lib/utils';
 import './Navbar.css'
 
 // Checking if new repo works
@@ -10,6 +11,7 @@ export default function Navbar(){
     const [menuOpen, setMenuOpen] = useState(false);
     const navigate = useNavigate();
     const { pathname } = useLocation();
+    const isAdmin = sessionStorage.getItem(WORK_ID_KEY) !== null;
 
 
     return (
@@ -45,6 +47,15 @@ export default function Navbar(){
                         Browse Teams
                     </button>
                 </div>
+                {isAdmin && (
+                    <div className='nav_link'>
+                        <button className={`admin_link ${pathname.startsWith('/admin') ? 'active' : ''}`}
+                            onClick={() => navigate('/admin')}
+                        >
+                            Admin
+                        </button>
+                    </div>
+                )}
                 <div className='nav_link'>
                     <button className='user' 
                         value="user_settings"
