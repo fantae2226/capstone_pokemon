@@ -667,7 +667,7 @@ app.delete('/admin/users/:id', async (req, res) => {
     const {data: target, error: targetError} = await supabaseAdmin
         .from('users')
         .select('work_id')
-        .eq('iq', req.params.id)
+        .eq('id', req.params.id)
         .single();
     if(targetError || !target){
         return res.status(404).json({error: 'User not found'});
