@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import type { Session, User} from "@supabase/supabase-js";
 import supabase from "@/lib/supabase";
+import { WORK_ID_KEY } from "@/lib/utils";
 
 type AuthContextType = {
     session: Session | null,
@@ -25,7 +26,8 @@ export function AuthProvider({ children }:{ children : ReactNode}) {
             setLoading(false);
         });
 
-        const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+        const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+            if(event === 'SIGNED_OUT') sessionStorage.removeItem(WORK_ID_KEY);
             setSession(session);
         });
 
