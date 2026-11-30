@@ -12,6 +12,8 @@ const { mockNavigate, mockSignInWithPassword } = vi.hoisted(() => ({
 
 vi.mock("react-router-dom", () => ({
     useNavigate: () => mockNavigate,
+    // the page now has an Admin login <Link>; a plain <a> is enough outside a router
+    Link: ({ to, children, ...props }: { to: string; children: React.ReactNode }) => <a href={to} {...props}>{children}</a>,
 }));
 
 vi.mock("@/lib/supabase", () => ({
