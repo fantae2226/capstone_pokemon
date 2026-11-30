@@ -508,6 +508,53 @@ app.put('/teams/:id', async (req, res) => {
     res.json({message: 'Team Saved'});
 });
 
+
+/**
+ * STATS CALLS
+ */
+
+//top 10 most used pokemon across every team. public lookup so no login needed
+app.get('/stats/most-used', async (req, res) => {
+    const {data: rows, error} = await supabaseAdmin
+        .from('team_pokemon')
+        .select('team_id, species_id');
+    
+    if(error){
+        console.error('Error loading usage: ', error);
+        return res.status(400).json({error: 'Could not load usage stats'});
+    }
+
+    //which teams each species is on (its a Set so that we don't double count teams with multiple of the same pokemon)
+    const teamsBySpecies = new Map<number, Set<string>>();
+    //only count teams with pokemon so empty teams dont contribute to usage stats
+    const teamsWithPokemon = new Set<string>();
+
+    (rows ?? []).forEach(row => {
+        teamsWithPokemon.add(row.team_id);
+        if(!teamsBySpecies.has(row.species_id)){
+            teamsBySpecies.set(row.species_id, new Set());
+        }
+        teamsBySpecies.get(row.species_id)!.add(row.team_id);
+    });
+
+    const totalTeams = teamsWithPokemon.size;
+
+    const top = [...teamsBySpecies.entries()]
+        .map( ([species_id, teams]) => ({species_id, teams: teams.size}))
+        .sort((a, b) => b.teams - a.teams || a.species_id - b.species_id)
+        .slice(0,10)
+        .map((p, i) => ({
+            rank: i + 1,
+            species_id: p.species_id,
+            teams: p.teams,
+            usage: Math.round(p.teams / totalTeams * 1000) / 10
+        }));
+    
+    res.json({total_teams: totalTeams, pokemon: top});
+})
+
+
+
 /**
  * ADMIN CALLS
  */

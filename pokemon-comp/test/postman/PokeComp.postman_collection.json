@@ -2572,6 +2572,200 @@
         }
         }
       ]
+    },
+    {
+      "name": "8 Stats",
+      "description": "GET /stats/most-used. Public, so the GETs send no token.",
+      "item": [
+        {
+        "name": "Most used without logging in",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 200\", () => {",
+            "    pm.response.to.have.status(200);",
+            "});",
+            "",
+            "const body = pm.response.json();",
+            "",
+            "pm.test(\"Has a team total and at most 10 Pokemon\", () => {",
+            "    pm.expect(body.total_teams).to.be.a(\"number\");",
+            "    pm.expect(body.pokemon).to.be.an(\"array\");",
+            "    pm.expect(body.pokemon.length).to.be.at.most(10);",
+            "    pm.environment.set(\"usageTotalBefore\", body.total_teams);",
+            "});",
+            "",
+            "pm.test(\"Ranks go 1, 2, 3... and team counts never go up\", () => {",
+            "    body.pokemon.forEach((p, i) => {",
+            "        pm.expect(p.rank).to.eql(i + 1);",
+            "        if(i > 0) pm.expect(p.teams).to.be.at.most(body.pokemon[i - 1].teams);",
+            "    });",
+            "});",
+            "",
+            "pm.test(\"Usage is the % of teams, rounded to 1 decimal\", () => {",
+            "    body.pokemon.forEach(p => {",
+            "        pm.expect(p.species_id).to.be.a(\"number\");",
+            "        pm.expect(p.teams).to.be.at.most(body.total_teams);",
+            "        pm.expect(p.usage).to.eql(Math.round(p.teams / body.total_teams * 1000) / 10);",
+            "    });",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "GET",
+          "header": [],
+          "url": "{{baseUrl}}/stats/most-used",
+          "auth": {
+          "type": "noauth"
+          },
+          "description": "Public route: no token is sent, and it still works."
+        }
+        },
+        {
+        "name": "Create a team with two Garchomp",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 200\", () => {",
+            "    pm.response.to.have.status(200);",
+            "});",
+            "",
+            "pm.test(\"Saves the team id\", () => {",
+            "    pm.environment.set(\"usageTeamId\", pm.response.json().id);",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "POST",
+          "header": [],
+          "url": "{{baseUrl}}/teams"
+        }
+        },
+        {
+        "name": "Fill it with two Garchomp",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 200\", () => {",
+            "    pm.response.to.have.status(200);",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "PUT",
+          "header": [],
+          "url": "{{baseUrl}}/teams/{{usageTeamId}}",
+          "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Usage Test\",\n    \"pokemon\": [\n        {\n            \"slot\": 0,\n            \"species_id\": 445\n        },\n        {\n            \"slot\": 1,\n            \"species_id\": 445\n        }\n    ]\n}",
+          "options": {
+            "raw": {
+            "language": "json"
+            }
+          }
+          }
+        }
+        },
+        {
+        "name": "Total goes up by one team",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 200\", () => {",
+            "    pm.response.to.have.status(200);",
+            "});",
+            "",
+            "const body = pm.response.json();",
+            "",
+            "pm.test(\"Two Pokemon on one new team adds 1 to the total, not 2\", () => {",
+            "    pm.expect(body.total_teams).to.eql(pm.environment.get(\"usageTotalBefore\") + 1);",
+            "});",
+            "",
+            "pm.test(\"If Garchomp is listed, its count is never more than the total\", () => {",
+            "    const chomp = body.pokemon.find(p => p.species_id === 445);",
+            "    if(chomp) pm.expect(chomp.teams).to.be.at.most(body.total_teams);",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "GET",
+          "header": [],
+          "url": "{{baseUrl}}/stats/most-used",
+          "auth": {
+          "type": "noauth"
+          }
+        }
+        },
+        {
+        "name": "Delete the usage test team",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 200\", () => {",
+            "    pm.response.to.have.status(200);",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "DELETE",
+          "header": [],
+          "url": "{{baseUrl}}/teams/{{usageTeamId}}"
+        }
+        },
+        {
+        "name": "Total is back to where it started",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 200\", () => {",
+            "    pm.response.to.have.status(200);",
+            "});",
+            "",
+            "pm.test(\"Deleted team no longer counted\", () => {",
+            "    pm.expect(pm.response.json().total_teams).to.eql(pm.environment.get(\"usageTotalBefore\"));",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "GET",
+          "header": [],
+          "url": "{{baseUrl}}/stats/most-used",
+          "auth": {
+          "type": "noauth"
+          }
+        }
+        }
+      ]
     }
   ]
 }
