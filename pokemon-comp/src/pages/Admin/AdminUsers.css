@@ -136,3 +136,15 @@
     text-align: center;
     color: var(--pc-text-muted);
 }
+
+/* ---------- one user's teams page ---------- */
+
+.admin_back {
+    align-self: flex-start;
+}
+
+.admin_user_sub {
+    margin-top: 4px;
+    font-size: 15px;
+    color: var(--pc-text-muted);
+}

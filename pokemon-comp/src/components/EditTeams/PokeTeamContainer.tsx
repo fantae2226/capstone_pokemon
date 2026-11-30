@@ -12,12 +12,13 @@ interface PokeTeamContainerProps {
     last_modified: Date;
     pokemon?: (PokemonImage | null)[];
     onDelete: (id: string) => void;
-    onShare: (id: string) => Promise<string | null>;
+    onShare?: (id: string) => Promise<string | null>;
+    canEdit?: boolean;
 }
 
 const TEAM_SIZE = 6;
 
-export default function PokeTeamContainer({id, title, last_modified, pokemon = [], onDelete, onShare} : PokeTeamContainerProps) {
+export default function PokeTeamContainer({id, title, last_modified, pokemon = [], onDelete, onShare, canEdit = true} : PokeTeamContainerProps) {
     
     const navigate = useNavigate();
     const slots = Array.from({length: TEAM_SIZE}, (_, i) => pokemon[i] ?? null);
@@ -77,8 +78,8 @@ export default function PokeTeamContainer({id, title, last_modified, pokemon = [
                 </div>
             ) : (
                 <div className="team_container_actions">
-                    <button className='edit_btn' onClick={() => navigate(`/team-viewer/${id}`)}>Edit</button>
-                    <button className='edit_btn' onClick={async () => setShareCode(await onShare(id))}>Share</button>
+                    {canEdit && <button className='edit_btn' onClick={() => navigate(`/team-viewer/${id}`)}>Edit</button>}
+                    {onShare && <button className='edit_btn' onClick={async () => setShareCode(await onShare(id))}>Share</button>}
                     <button className='delete_btn' onClick={() => setConfirming(true)}>Delete</button>
                 </div>
             )}
