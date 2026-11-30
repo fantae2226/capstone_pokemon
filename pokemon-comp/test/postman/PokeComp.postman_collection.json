@@ -1813,6 +1813,765 @@
         }
         }
       ]
+    },
+    {
+      "name": "7 Share & Import",
+      "description": "Run after 6 Admin: the admin account (adminToken, adminId) is used as a second user who imports the team.",
+      "item": [
+        {
+        "name": "Create a team to share",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 200\", () => {",
+            "    pm.response.to.have.status(200);",
+            "});",
+            "",
+            "pm.test(\"Saves the team id\", () => {",
+            "    pm.environment.set(\"shareTeamId\", pm.response.json().id);",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "POST",
+          "header": [],
+          "url": "{{baseUrl}}/teams"
+        }
+        },
+        {
+        "name": "Fill the team with a Garchomp",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 200\", () => {",
+            "    pm.response.to.have.status(200);",
+            "});",
+            "",
+            "pm.test(\"Says Team Saved\", () => {",
+            "    pm.expect(pm.response.json().message).to.eql(\"Team Saved\");",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "PUT",
+          "header": [],
+          "url": "{{baseUrl}}/teams/{{shareTeamId}}",
+          "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Share Test Team\",\n    \"pokemon\": [\n        {\n            \"slot\": 0,\n            \"species_id\": 445,\n            \"item\": \"choice-scarf\",\n            \"moves\": [\n                \"earthquake\",\n                \"dragon-claw\",\n                null,\n                null\n            ],\n            \"nature\": \"jolly\",\n            \"ability\": \"rough-skin\",\n            \"gender\": \"male\",\n            \"shiny\": false,\n            \"level\": 50,\n            \"evs\": {\n                \"hp\": 0,\n                \"atk\": 252,\n                \"def\": 0,\n                \"spatk\": 0,\n                \"spdef\": 4,\n                \"spe\": 252\n            }\n        }\n    ]\n}",
+          "options": {
+            "raw": {
+            "language": "json"
+            }
+          }
+          },
+          "description": "Gives the team a Pokemon, so the import has something to copy."
+        }
+        },
+        {
+        "name": "Share without a token",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 401\", () => {",
+            "    pm.response.to.have.status(401);",
+            "});",
+            "",
+            "pm.test(\"Error says \\\"Not Logged In\\\"\", () => {",
+            "    pm.expect(pm.response.json().error).to.eql(\"Not Logged In\");",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "POST",
+          "header": [],
+          "url": "{{baseUrl}}/teams/{{shareTeamId}}/share",
+          "auth": {
+          "type": "noauth"
+          }
+        }
+        },
+        {
+        "name": "Share someone else's team",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 404\", () => {",
+            "    pm.response.to.have.status(404);",
+            "});",
+            "",
+            "pm.test(\"Error says \\\"Team not found\\\"\", () => {",
+            "    pm.expect(pm.response.json().error).to.eql(\"Team not found\");",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "POST",
+          "header": [],
+          "url": "{{baseUrl}}/teams/{{shareTeamId}}/share",
+          "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+            }
+          ]
+          },
+          "description": "The admin account is just a second user here. Only the owner can make a share code."
+        }
+        },
+        {
+        "name": "Share a team that does not exist",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 404\", () => {",
+            "    pm.response.to.have.status(404);",
+            "});",
+            "",
+            "pm.test(\"Error says \\\"Team not found\\\"\", () => {",
+            "    pm.expect(pm.response.json().error).to.eql(\"Team not found\");",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "POST",
+          "header": [],
+          "url": "{{baseUrl}}/teams/00000000-0000-0000-0000-000000000000/share"
+        }
+        },
+        {
+        "name": "Share a team",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 200\", () => {",
+            "    pm.response.to.have.status(200);",
+            "});",
+            "",
+            "pm.test(\"Returns a 12 digit code and saves it\", () => {",
+            "    const code = pm.response.json().share_code;",
+            "    pm.expect(code).to.match(/^\\d{12}$/);",
+            "    pm.environment.set(\"shareCode\", code);",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "POST",
+          "header": [],
+          "url": "{{baseUrl}}/teams/{{shareTeamId}}/share"
+        }
+        },
+        {
+        "name": "Share the same team again",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 200\", () => {",
+            "    pm.response.to.have.status(200);",
+            "});",
+            "",
+            "pm.test(\"Gives back the same code, not a new one\", () => {",
+            "    pm.expect(pm.response.json().share_code).to.eql(pm.environment.get(\"shareCode\"));",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "POST",
+          "header": [],
+          "url": "{{baseUrl}}/teams/{{shareTeamId}}/share"
+        }
+        },
+        {
+        "name": "Import without a token",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 401\", () => {",
+            "    pm.response.to.have.status(401);",
+            "});",
+            "",
+            "pm.test(\"Error says \\\"Not Logged In\\\"\", () => {",
+            "    pm.expect(pm.response.json().error).to.eql(\"Not Logged In\");",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "POST",
+          "header": [],
+          "url": "{{baseUrl}}/teams/import",
+          "auth": {
+          "type": "noauth"
+          },
+          "body": {
+          "mode": "raw",
+          "raw": "{\n    \"code\": \"{{shareCode}}\"\n}",
+          "options": {
+            "raw": {
+            "language": "json"
+            }
+          }
+          }
+        }
+        },
+        {
+        "name": "Import with letters",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 400\", () => {",
+            "    pm.response.to.have.status(400);",
+            "});",
+            "",
+            "pm.test(\"Error says \\\"Share codes are 12 digits\\\"\", () => {",
+            "    pm.expect(pm.response.json().error).to.eql(\"Share codes are 12 digits\");",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "POST",
+          "header": [],
+          "url": "{{baseUrl}}/teams/import",
+          "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+            }
+          ]
+          },
+          "body": {
+          "mode": "raw",
+          "raw": "{\n    \"code\": \"abcdefghijkl\"\n}",
+          "options": {
+            "raw": {
+            "language": "json"
+            }
+          }
+          }
+        }
+        },
+        {
+        "name": "Import with 11 digits",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 400\", () => {",
+            "    pm.response.to.have.status(400);",
+            "});",
+            "",
+            "pm.test(\"Error says \\\"Share codes are 12 digits\\\"\", () => {",
+            "    pm.expect(pm.response.json().error).to.eql(\"Share codes are 12 digits\");",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "POST",
+          "header": [],
+          "url": "{{baseUrl}}/teams/import",
+          "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+            }
+          ]
+          },
+          "body": {
+          "mode": "raw",
+          "raw": "{\n    \"code\": \"12345678901\"\n}",
+          "options": {
+            "raw": {
+            "language": "json"
+            }
+          }
+          }
+        }
+        },
+        {
+        "name": "Import with no code",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 400\", () => {",
+            "    pm.response.to.have.status(400);",
+            "});",
+            "",
+            "pm.test(\"Error says \\\"Share codes are 12 digits\\\"\", () => {",
+            "    pm.expect(pm.response.json().error).to.eql(\"Share codes are 12 digits\");",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "POST",
+          "header": [],
+          "url": "{{baseUrl}}/teams/import",
+          "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+            }
+          ]
+          },
+          "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+            "language": "json"
+            }
+          }
+          }
+        }
+        },
+        {
+        "name": "Import a code no team has",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 404\", () => {",
+            "    pm.response.to.have.status(404);",
+            "});",
+            "",
+            "pm.test(\"Error says \\\"No team has that code\\\"\", () => {",
+            "    pm.expect(pm.response.json().error).to.eql(\"No team has that code\");",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "POST",
+          "header": [],
+          "url": "{{baseUrl}}/teams/import",
+          "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+            }
+          ]
+          },
+          "body": {
+          "mode": "raw",
+          "raw": "{\n    \"code\": \"000000000000\"\n}",
+          "options": {
+            "raw": {
+            "language": "json"
+            }
+          }
+          }
+        }
+        },
+        {
+        "name": "Import as another user (code with spaces)",
+        "event": [
+          {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "// \"123456789012\" -> \"1234 5678 9012\", the way the site displays it",
+            "const code = pm.environment.get(\"shareCode\");",
+            "pm.environment.set(\"spacedShareCode\", code.match(/.{1,4}/g).join(\" \"));"
+            ]
+          }
+          },
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 200\", () => {",
+            "    pm.response.to.have.status(200);",
+            "});",
+            "",
+            "const copy = pm.response.json();",
+            "",
+            "pm.test(\"Is a brand new team, not the original\", () => {",
+            "    pm.expect(copy.id).to.be.a(\"string\");",
+            "    pm.expect(copy.id).to.not.eql(pm.environment.get(\"shareTeamId\"));",
+            "    pm.environment.set(\"importedTeamId\", copy.id);",
+            "});",
+            "",
+            "pm.test(\"Belongs to the importer and has no share code of its own\", () => {",
+            "    pm.expect(copy.user_id).to.eql(pm.environment.get(\"adminId\"));",
+            "    pm.expect(copy.share_code).to.eql(null);",
+            "});",
+            "",
+            "pm.test(\"Copied the name and the Garchomp with its moves and EVs\", () => {",
+            "    pm.expect(copy.name).to.eql(\"Share Test Team\");",
+            "    pm.expect(copy.team_pokemon).to.have.lengthOf(1);",
+            "    const p = copy.team_pokemon[0];",
+            "    pm.expect(p.team_id).to.eql(copy.id);",
+            "    pm.expect(p.species_id).to.eql(445);",
+            "    pm.expect(p.move1).to.eql(\"earthquake\");",
+            "    pm.expect(p.nature).to.eql(\"jolly\");",
+            "    pm.expect(p.ev_atk).to.eql(252);",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "POST",
+          "header": [],
+          "url": "{{baseUrl}}/teams/import",
+          "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+            }
+          ]
+          },
+          "body": {
+          "mode": "raw",
+          "raw": "{\n    \"code\": \"{{spacedShareCode}}\"\n}",
+          "options": {
+            "raw": {
+            "language": "json"
+            }
+          }
+          },
+          "description": "Imports with the admin account as a second user, typing the code the way the site shows it."
+        }
+        },
+        {
+        "name": "Copy is in the importer's teams",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 200\", () => {",
+            "    pm.response.to.have.status(200);",
+            "});",
+            "",
+            "pm.test(\"The importer's list has the copy but not the original\", () => {",
+            "    const ids = pm.response.json().map(t => t.id);",
+            "    pm.expect(ids).to.include(pm.environment.get(\"importedTeamId\"));",
+            "    pm.expect(ids).to.not.include(pm.environment.get(\"shareTeamId\"));",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "GET",
+          "header": [],
+          "url": "{{baseUrl}}/teams",
+          "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+            }
+          ]
+          }
+        }
+        },
+        {
+        "name": "Copy is not in the owner's teams",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 200\", () => {",
+            "    pm.response.to.have.status(200);",
+            "});",
+            "",
+            "pm.test(\"The owner's list has the original but not the copy\", () => {",
+            "    const ids = pm.response.json().map(t => t.id);",
+            "    pm.expect(ids).to.include(pm.environment.get(\"shareTeamId\"));",
+            "    pm.expect(ids).to.not.include(pm.environment.get(\"importedTeamId\"));",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "GET",
+          "header": [],
+          "url": "{{baseUrl}}/teams"
+        }
+        },
+        {
+        "name": "Importer edits their copy",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 200\", () => {",
+            "    pm.response.to.have.status(200);",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "PUT",
+          "header": [],
+          "url": "{{baseUrl}}/teams/{{importedTeamId}}",
+          "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+            }
+          ]
+          },
+          "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Edited Copy\",\n    \"pokemon\": [\n        {\n            \"slot\": 0,\n            \"species_id\": 445,\n            \"item\": \"choice-scarf\",\n            \"moves\": [\n                \"outrage\",\n                \"dragon-claw\",\n                null,\n                null\n            ],\n            \"nature\": \"jolly\",\n            \"ability\": \"rough-skin\",\n            \"gender\": \"male\",\n            \"shiny\": false,\n            \"level\": 50,\n            \"evs\": {\n                \"hp\": 0,\n                \"atk\": 252,\n                \"def\": 0,\n                \"spatk\": 0,\n                \"spdef\": 4,\n                \"spe\": 252\n            }\n        }\n    ]\n}",
+          "options": {
+            "raw": {
+            "language": "json"
+            }
+          }
+          }
+        }
+        },
+        {
+        "name": "Original is unchanged",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 200\", () => {",
+            "    pm.response.to.have.status(200);",
+            "});",
+            "",
+            "pm.test(\"Still has the original name and move\", () => {",
+            "    const team = pm.response.json();",
+            "    pm.expect(team.name).to.eql(\"Share Test Team\");",
+            "    pm.expect(team.team_pokemon[0].move1).to.eql(\"earthquake\");",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "GET",
+          "header": [],
+          "url": "{{baseUrl}}/teams/{{shareTeamId}}",
+          "description": "Editing the copy must not touch the shared team."
+        }
+        },
+        {
+        "name": "Owner cannot edit the copy",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 404\", () => {",
+            "    pm.response.to.have.status(404);",
+            "});",
+            "",
+            "pm.test(\"Error says \\\"Team not found\\\"\", () => {",
+            "    pm.expect(pm.response.json().error).to.eql(\"Team not found\");",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "PUT",
+          "header": [],
+          "url": "{{baseUrl}}/teams/{{importedTeamId}}",
+          "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Hijacked\",\n    \"pokemon\": [\n        {\n            \"slot\": 0,\n            \"species_id\": 445,\n            \"item\": \"choice-scarf\",\n            \"moves\": [\n                \"splash\",\n                \"dragon-claw\",\n                null,\n                null\n            ],\n            \"nature\": \"jolly\",\n            \"ability\": \"rough-skin\",\n            \"gender\": \"male\",\n            \"shiny\": false,\n            \"level\": 50,\n            \"evs\": {\n                \"hp\": 0,\n                \"atk\": 252,\n                \"def\": 0,\n                \"spatk\": 0,\n                \"spdef\": 4,\n                \"spe\": 252\n            }\n        }\n    ]\n}",
+          "options": {
+            "raw": {
+            "language": "json"
+            }
+          }
+          }
+        }
+        },
+        {
+        "name": "Delete the copy",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 200\", () => {",
+            "    pm.response.to.have.status(200);",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "DELETE",
+          "header": [],
+          "url": "{{baseUrl}}/teams/{{importedTeamId}}",
+          "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+            }
+          ]
+          }
+        }
+        },
+        {
+        "name": "Delete the original",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 200\", () => {",
+            "    pm.response.to.have.status(200);",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "DELETE",
+          "header": [],
+          "url": "{{baseUrl}}/teams/{{shareTeamId}}"
+        }
+        },
+        {
+        "name": "Import after the original is deleted",
+        "event": [
+          {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+            "pm.test(\"Status is 404\", () => {",
+            "    pm.response.to.have.status(404);",
+            "});",
+            "",
+            "pm.test(\"Error says \\\"No team has that code\\\"\", () => {",
+            "    pm.expect(pm.response.json().error).to.eql(\"No team has that code\");",
+            "});"
+            ]
+          }
+          }
+        ],
+        "request": {
+          "method": "POST",
+          "header": [],
+          "url": "{{baseUrl}}/teams/import",
+          "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+            }
+          ]
+          },
+          "body": {
+          "mode": "raw",
+          "raw": "{\n    \"code\": \"{{shareCode}}\"\n}",
+          "options": {
+            "raw": {
+            "language": "json"
+            }
+          }
+          },
+          "description": "The code was stored on the team, so it stops working once the team is gone."
+        }
+        }
+      ]
     }
   ]
 }
