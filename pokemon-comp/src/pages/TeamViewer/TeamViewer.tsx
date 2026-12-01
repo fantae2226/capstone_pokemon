@@ -7,7 +7,8 @@ import PokemonEditor from "@/components/PokemonEditor/PokemonEditor";
 // import SearchPicker from "@/components/SearchPicker/SearchPicker";
 import Modal from "@/components/Modal/Modal";
 import PokemonBrowser from "@/components/PokemonBrowser/PokemonBrowser";
-import type { PokemonSummary, DetailKind, DetailMaps, MoveInfo, ItemInfo, AbilityInfo } from "@/types/pokemon";
+import type { PokemonSummary, DetailKind, DetailMaps, MoveInfo, ItemInfo, AbilityInfo, FormInfo } from "@/types/pokemon";
+import { FORM_MERGES } from "@/data/specialForms";
 import './TeamViewer.css';
 import Navbar from "../Dashboard/Navbar";
 import axios from "axios";
@@ -44,6 +45,21 @@ async function fetchPokemon(idOrName:number | string): Promise<TeamPokemon> {
         : ['male', 'female'];
     
     const availableAbilities = data.abilities.map((a: any) => ({ name: a.ability.name, hidden: a.is_hidden }));
+
+    //forms merged into this one (zygarde's power construct forms) add their abilities to its list
+    const mergedForms = Object.keys(FORM_MERGES).filter(form => FORM_MERGES[form] === data.name);
+
+    for(const form of mergedForms){
+        const formRes = await fetch(`https://pokeapi.co/api/v2/pokemon/${form}`);
+        if(!formRes.ok) continue;
+        const formData = await formRes.json();
+        formData.abilities.forEach((a: any) => {
+            if(!availableAbilities.some((existing: { name: string }) => existing.name === a.ability.name)){
+                availableAbilities.push({ name: a.ability.name, hidden: a.is_hidden });
+            }
+        });
+    }
+
     const home = data.sprites.other.home;
 
 
@@ -51,6 +67,7 @@ async function fetchPokemon(idOrName:number | string): Promise<TeamPokemon> {
         id: String(data.id), //note: this is species id for the pokemon, dont forget
         name: data.name,
         spriteUrl: home.front_default ?? pokeball,
+        types: data.types.map((t: any) => t.type.name),
         baseStats: {
             hp: findStat(data.stats, 'hp'),
             atk: findStat(data.stats, 'attack'),
@@ -288,7 +305,28 @@ function toAbilityInfo(raw: any): AbilityInfo {
     };
 }
 
-const TO_INFO = { move: toMoveInfo, item: toItemInfo, ability: toAbilityInfo };
+// a mega/primal form: just what the editor's mega view needs
+function toFormInfo(raw: any): FormInfo {
+    return {
+        name: raw.name,
+        types: raw.types.map((t: any) => t.type.name),
+        baseStats: {
+            hp: findStat(raw.stats, 'hp'),
+            atk: findStat(raw.stats, 'attack'),
+            def: findStat(raw.stats, 'defense'),
+            spatk: findStat(raw.stats, 'special-attack'),
+            spdef: findStat(raw.stats, 'special-defense'),
+            spe: findStat(raw.stats, 'speed')
+        },
+        abilities: raw.abilities.map((a: any) => a.ability.name),
+        sprites: {
+            default: raw.sprites.other.home.front_default,
+            shiny: raw.sprites.other.home.front_shiny
+        }
+    };
+}
+
+const TO_INFO = { move: toMoveInfo, item: toItemInfo, ability: toAbilityInfo, pokemon: toFormInfo };
 
 export default function TeamViewer(){
     const { teamId } = useParams<{ teamId: string}>();
@@ -307,7 +345,7 @@ export default function TeamViewer(){
     const [allMoveNames, setAllMoveNames] = useState<string[]>([]);
 
     //details shown on the editor's move / item / ability cards
-    const [details, setDetails] = useState<DetailMaps>({ move: {}, item: {}, ability: {} });
+    const [details, setDetails] = useState<DetailMaps>({ move: {}, item: {}, ability: {}, pokemon: {} });
 
     //fetches any of these names we don't have yet and adds them to details
     const loadDetails = useCallback(async (kind: DetailKind, names: string[]) => {

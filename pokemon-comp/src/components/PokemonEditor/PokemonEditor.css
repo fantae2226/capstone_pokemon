@@ -54,6 +54,41 @@
     color: var(--pc-text-muted);
 }
 
+/* gen 9 type labels under the name */
+.editor_types {
+    display: flex;
+    gap: 8px;
+    margin-top: -12px;
+}
+
+.editor_types img {
+    height: 24px;
+    width: auto;
+}
+
+/* Mega / Primal toggle under the sprite */
+.special_toggle {
+    align-self: center;
+    min-width: 140px;
+    height: 42px;
+    font-family: var(--pc-font-pixel);
+    font-size: 16px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.special_toggle.active {
+    color: #ffffff;
+    background: var(--pc-red);
+    border-color: var(--pc-red);
+}
+
+/* the ability row turns red in mega view */
+.info_special .pc-label {
+    color: #ffffff;
+    background: var(--pc-red);
+}
+
 /* sprite standing on an oval "platform" */
 .editor_sprite_wrap {
     position: relative;
@@ -505,6 +540,26 @@
 .ability_option .pc-label {
     width: 130px;
     font-size: 15px;
+}
+
+/* the mega / primal form's ability: shown, not picked */
+.ability_special {
+    cursor: default;
+}
+
+.ability_special .pc-label {
+    color: #ffffff;
+    background: var(--pc-red);
+}
+
+/* base abilities are locked while the mega ability is shown */
+.ability_option:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ability_option:disabled:hover {
+    background-color: var(--pc-paper);
 }
 
 .ability_selected {

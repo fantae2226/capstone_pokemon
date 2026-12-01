@@ -1,5 +1,6 @@
 import type { TeamPokemon, Stats, StatKey, DetailKind, DetailMaps, MoveInfo, ItemInfo } from "@/types/pokemon";
-import { STAT_LABELS, typeSmallIcon } from "@/types/pokemon";
+import { STAT_LABELS, typeSmallIcon, typeIcon } from "@/types/pokemon";
+import { specialFormFor } from "@/data/specialForms";
 import { useState, useEffect, useCallback } from "react";
 import SearchPicker from "../SearchPicker/SearchPicker";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../animate-ui/components/radix/tabs";
@@ -227,6 +228,13 @@ function ItemCard({ info }: { info: ItemInfo }){
 export default function PokemonEditor( { pokemon, onChange, itemOptions, details, loadDetails }: PokemonEditorProps){
     const [editingMove, setEditingMove] = useState<number | null>(null); //which move slot is being searched
     const [editingItem, setEditingItem] = useState(false);
+    const [showSpecial, setShowSpecial] = useState(false); //only changes what's visible, nothing is saved
+    const special = specialFormFor(pokemon.name, pokemon.item, pokemon.moves, pokemon.ability);
+    const specialForm = special?.form;
+
+    useEffect(() => {
+        if(specialForm) loadDetails('pokemon', [specialForm]);
+    }, [specialForm, loadDetails]);
 
     //load details for the 4 chosen moves, the held item and the possible abilities.
     //each effect is keyed on a joined string so it only runs when the names change
@@ -261,11 +269,32 @@ export default function PokemonEditor( { pokemon, onChange, itemOptions, details
         setEditingItem(false);
     }
 
-    const realStats = calcStats(pokemon);
+        //mega view: the toggle is on, the pokemon still qualifies, and the form's data has loaded
+    const formInfo = specialForm ? details.pokemon[specialForm] : undefined;
+    const specialView = showSpecial && formInfo ? formInfo : null;
+    const specialLabel = special?.kind === 'primal' ? 'Primal' : 'Mega';
+
+    //the form's ability, but only if PokeAPI lists one: the newest megas don't have theirs yet, so they keep their own
+    const specialAbility = specialView?.abilities[0] ?? null;
+    useEffect(() => {
+        if(specialAbility) loadDetails('ability', [specialAbility]);
+    }, [specialAbility, loadDetails]);
+
+    //what's shown: in mega view the form's base stats, types, name and sprite, with this pokemon's evs, nature and level
+    const shown = specialView ? { ...pokemon, baseStats: specialView.baseStats } : pokemon;
+    const shownName = specialView ? specialView.name : pokemon.name;
+    const shownTypes = specialView ? specialView.types : pokemon.types;
+    const shownSprite = specialView
+        ? (pokemon.shiny && specialView.sprites.shiny) || specialView.sprites.default || pokemon.spriteUrl
+        : pokemon.spriteUrl;
+    const shownAbility = specialAbility ?? pokemon.ability;
+
+    const realStats = calcStats(shown);
     const nature = NATURES.find(n => n.name === pokemon.nature);
     const remaining = MAX_EV_TOTAL - totalEvs(pokemon.evs);
     const caps = statCaps(pokemon.level);
-    const untrainedStats = calcStats({...pokemon, evs: NO_EVS, nature: 'serious'}); //same pokemon with no evs and neutral nature
+    const untrainedStats = calcStats({...shown, evs: NO_EVS, nature: 'serious'}); //same pokemon with no evs and neutral nature
+
 
     function setEv(stat: StatKey, value: number){
         onChange({ evs: { ...pokemon.evs, [stat]: clampEv(pokemon.evs, stat, value) } });
@@ -274,22 +303,36 @@ export default function PokemonEditor( { pokemon, onChange, itemOptions, details
         <div className="pokemon_editor">
             <div className="pokemon_editor_left pc-cut">
                 <div className="editor_title">
-                    <span className="editor_name pc-pixel">{pokemon.name.replace(/-/g, ' ')}</span>
+                    <span className="editor_name pc-pixel">{shownName.replace(/-/g, ' ')}</span>
                     <span className="editor_level pc-pixel">Lv.{pokemon.level}</span>
+                </div>
+                <div className="editor_types">
+                    {shownTypes.map(t => <img key={t} src={typeIcon(t)} alt={t} />)}
                 </div>
 
                 <div className="editor_sprite_wrap">
-                    <img className="pokemon_editor_sprite" src={pokemon.spriteUrl} alt={pokemon.name} />
+                    <img className="pokemon_editor_sprite" src={shownSprite} alt={shownName} />
                 </div>
+
+                {special && (
+                    <button
+                        type="button"
+                        className={`special_toggle pc-btn pc-cut ${showSpecial ? 'active' : ''}`}
+                        aria-pressed={showSpecial}
+                        onClick={() => setShowSpecial(on => !on)}
+                    >
+                        {specialLabel}
+                    </button>
+                )}
 
                 <div className="editor_info">
                     <div className="pc-label-row pc-paper">
                         <span className="pc-label">Item</span>
                         <span className="pc-value">{pokemon.item ? pokemon.item.replace(/-/g, ' ') : 'None'}</span>
                     </div>
-                    <div className="pc-label-row pc-paper">
-                        <span className="pc-label">Ability</span>
-                        <span className="pc-value">{pokemon.ability ? pokemon.ability.replace(/-/g, ' ') : 'None'}</span>
+                    <div className={`pc-label-row pc-paper ${specialAbility ? 'info_special' : ''}`}>
+                        <span className="pc-label">{specialAbility ? specialLabel : 'Ability'}</span>
+                        <span className="pc-value">{shownAbility ? shownAbility.replace(/-/g, ' ') : 'None'}</span>
                     </div>
                     <div className="pc-label-row pc-paper">
                         <span className="pc-label">Nature</span>
@@ -306,7 +349,7 @@ export default function PokemonEditor( { pokemon, onChange, itemOptions, details
                         <StatRow 
                             key={stat}
                             label={STAT_LABELS[stat]}
-                            base={pokemon.baseStats[stat]}
+                            base={shown.baseStats[stat]}
                             real={realStats[stat]}
                             cap={statCap(stat, pokemon.level)}
                             boost={nature?.up === stat ? 'up' : nature?.down === stat ? 'down' : null}
@@ -469,6 +512,16 @@ export default function PokemonEditor( { pokemon, onChange, itemOptions, details
                             />
                         </label>
 
+                        {/* in mega view the form's own ability is shown on top, and the saved ability can't be changed */}
+                        {specialAbility && (
+                            <div className="ability_option ability_special pc-label-row pc-paper">
+                                <span className="pc-label">{specialLabel}</span>
+                                <span className="card_main">
+                                    <span className="card_name">{specialAbility.replace(/-/g, ' ')}</span>
+                                    <span className="card_desc">{details.ability[specialAbility]?.description ?? 'Loading...'}</span>
+                                </span>
+                            </div>
+                        )}
                         <div className="ability_options" role="radiogroup" aria-label="Ability">
                             {pokemon.availableAbilities.map(a => (
                                 <button

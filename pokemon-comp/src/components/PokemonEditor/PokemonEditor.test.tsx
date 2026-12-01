@@ -16,6 +16,7 @@ function makeGarchomp(overrides: Partial<TeamPokemon> = {}): TeamPokemon {
         id: '445',
         name: 'garchomp',
         spriteUrl: 'garchomp.png',
+        types: ['dragon', 'ground'],
         baseStats: { hp: 108, atk: 130, def: 95, spatk: 80, spdef: 85, spe: 102 },
         moves: ['earthquake', null, null, null],
         item: 'choice-scarf',
@@ -47,6 +48,31 @@ const DETAILS: DetailMaps = {
     },
     ability: {
         'rough-skin': { name: 'rough-skin', description: 'Hurts attackers that make contact.' },
+        'sand-force': { name: 'sand-force', description: 'Boosts certain moves in a sandstorm.' },
+    },
+    // mega / primal forms, loaded when the editor needs them
+    pokemon: {
+        'garchomp-mega': {
+            name: 'garchomp-mega',
+            types: ['dragon', 'ground'],
+            baseStats: { hp: 108, atk: 170, def: 115, spatk: 120, spdef: 95, spe: 92 },
+            abilities: ['sand-force'],
+            sprites: { default: 'garchomp-mega.png', shiny: 'garchomp-mega-shiny.png' },
+        },
+        'kyogre-primal': {
+            name: 'kyogre-primal',
+            types: ['water'],
+            baseStats: { hp: 100, atk: 150, def: 90, spatk: 180, spdef: 160, spe: 90 },
+            abilities: ['primordial-sea'],
+            sprites: { default: 'kyogre-primal.png', shiny: null },
+        },
+        'rayquaza-mega': {
+            name: 'rayquaza-mega',
+            types: ['dragon', 'flying'],
+            baseStats: { hp: 105, atk: 180, def: 100, spatk: 180, spdef: 100, spe: 115 },
+            abilities: ['delta-stream'],
+            sprites: { default: 'rayquaza-mega.png', shiny: null },
+        },
     },
 };
 
@@ -148,7 +174,7 @@ describe('PokemonEditor - moves tab', () => {
     });
 
     it('shows plain text for a move whose details have not loaded yet', () => {
-        renderEditor(makeGarchomp(), { move: {}, item: {}, ability: {} });
+        renderEditor(makeGarchomp(), { move: {}, item: {}, ability: {}, pokemon: {} });
 
         expect(screen.getByText('earthquake')).toBeInTheDocument();
         expect(screen.queryByText('Hits every adjacent Pokemon.')).toBeNull();
@@ -340,5 +366,104 @@ describe('PokemonEditor - details tab', () => {
         await userEvent.click(screen.getByRole('radio', { name: /sand veil/ }));
 
         expect(onChange).toHaveBeenCalledWith({ ability: 'sand-veil' });
+    });
+});
+// ---------- mega / primal view ----------
+
+describe('PokemonEditor - mega and primal view', () => {
+    const MEGA_GARCHOMP = { item: 'garchompite' };
+
+    it('has no toggle without the right stone', () => {
+        renderEditor();   // holding a choice scarf
+
+        expect(screen.queryByRole('button', { name: 'Mega' })).toBeNull();
+    });
+
+    it('shows a Mega toggle with its stone and asks for the mega form\'s data', () => {
+        const { loadDetails } = renderEditor(makeGarchomp(MEGA_GARCHOMP));
+
+        expect(screen.getByRole('button', { name: 'Mega' })).toHaveAttribute('aria-pressed', 'false');
+        expect(loadDetails).toHaveBeenCalledWith('pokemon', ['garchomp-mega']);
+    });
+
+    it('starts on the base form', () => {
+        const { container } = renderEditor(makeGarchomp(MEGA_GARCHOMP));
+
+        expect(screen.getByText('garchomp')).toBeInTheDocument();
+        expect(statValues(container)).toEqual(['183', '182', '115', '90', '106', '169']);
+    });
+
+    it('mega view swaps the name, sprite, ability and stats, keeping the EVs, nature and level', async () => {
+        const { container } = renderEditor(makeGarchomp(MEGA_GARCHOMP));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Mega' }));
+
+        expect(screen.getByRole('button', { name: 'Mega' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByText('garchomp mega')).toBeInTheDocument();
+        expect(screen.getByAltText('garchomp-mega')).toHaveAttribute('src', 'garchomp-mega.png');
+        expect(screen.getByText('sand force')).toBeInTheDocument();
+        // mega base stats with the same Jolly 252 Atk / 4 SpD / 252 Spe at level 50
+        expect(statValues(container)).toEqual(['183', '222', '135', '126', '116', '158']);
+    });
+
+    it('turning it off goes back to the base form', async () => {
+        const { container } = renderEditor(makeGarchomp(MEGA_GARCHOMP));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Mega' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Mega' }));
+
+        expect(screen.getByText('garchomp')).toBeInTheDocument();
+        expect(statValues(container)).toEqual(['183', '182', '115', '90', '106', '169']);
+    });
+
+    it('uses the shiny mega sprite for a shiny pokemon', async () => {
+        renderEditor(makeGarchomp({ ...MEGA_GARCHOMP, shiny: true }));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Mega' }));
+
+        expect(screen.getByAltText('garchomp-mega')).toHaveAttribute('src', 'garchomp-mega-shiny.png');
+    });
+
+    it('shows the mega ability with a Mega tag and locks the base abilities', async () => {
+        renderEditor(makeGarchomp(MEGA_GARCHOMP));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Mega' }));
+        await userEvent.click(screen.getByRole('tab', { name: 'Details' }));
+
+        expect(screen.getByText('Boosts certain moves in a sandstorm.')).toBeInTheDocument();
+        expect(screen.getAllByText('Mega').length).toBeGreaterThan(1);   // the toggle, the info row and the ability card
+        screen.getAllByRole('radio').forEach(radio => expect(radio).toBeDisabled());
+    });
+
+    it('a mega PokeAPI has no ability for yet keeps its own, and the picker still works', async () => {
+        const noAbility = { ...DETAILS, pokemon: { 'garchomp-mega': { ...DETAILS.pokemon['garchomp-mega'], abilities: [] } } };
+        const { onChange } = renderEditor(makeGarchomp(MEGA_GARCHOMP), noAbility);
+
+        await userEvent.click(screen.getByRole('button', { name: 'Mega' }));
+        expect(screen.getByText('garchomp mega')).toBeInTheDocument();
+        expect(screen.getByText('rough skin')).toBeInTheDocument();
+
+        await userEvent.click(screen.getByRole('tab', { name: 'Details' }));
+        await userEvent.click(screen.getByRole('radio', { name: /sand veil/ }));
+        expect(onChange).toHaveBeenCalledWith({ ability: 'sand-veil' });
+    });
+
+    it('Kyogre with the Blue Orb gets a Primal toggle', async () => {
+        renderEditor(makeGarchomp({ name: 'kyogre', item: 'blue-orb', ability: 'drizzle' }));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Primal' }));
+
+        expect(screen.getByText('kyogre primal')).toBeInTheDocument();
+        expect(screen.getByText('primordial sea')).toBeInTheDocument();
+        expect(screen.getByAltText('water')).toBeInTheDocument();   // its type label
+    });
+
+    it('Rayquaza only gets the toggle when it knows Dragon Ascent', () => {
+        const { unmount } = renderEditor(makeGarchomp({ name: 'rayquaza', item: 'life-orb', moves: ['outrage', null, null, null] }));
+        expect(screen.queryByRole('button', { name: 'Mega' })).toBeNull();
+        unmount();
+
+        renderEditor(makeGarchomp({ name: 'rayquaza', item: 'life-orb', moves: ['dragon-ascent', null, null, null] }));
+        expect(screen.getByRole('button', { name: 'Mega' })).toBeInTheDocument();
     });
 });

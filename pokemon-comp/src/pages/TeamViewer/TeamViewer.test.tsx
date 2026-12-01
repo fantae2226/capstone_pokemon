@@ -35,6 +35,7 @@ vi.mock('@/components/animate-ui/components/backgrounds/hexagon', () => ({
 // ---------- fake PokeAPI data ----------
 
 const GARCHOMP_RAW = {
+    types: [{ type: { name: 'dragon' } }, { type: { name: 'ground' } }],
     id: 445,
     name: 'garchomp',
     stats: [
@@ -59,6 +60,19 @@ const REST: Record<string, unknown> = {
     'pokemon/445': GARCHOMP_RAW,
     'pokemon/garchomp': GARCHOMP_RAW,
     'pokemon-species/445/': { gender_rate: 4 },
+    // zygarde: its power construct form is merged in, so its ability shows up on zygarde-50
+    'pokemon/718': {
+        ...GARCHOMP_RAW,
+        id: 718,
+        name: 'zygarde-50',
+        types: [{ type: { name: 'dragon' } }, { type: { name: 'ground' } }],
+        species: { url: 'https://pokeapi.co/api/v2/pokemon-species/718/' },
+        abilities: [{ ability: { name: 'aura-break' }, is_hidden: false }],
+    },
+    'pokemon-species/718/': { gender_rate: -1 },
+    'pokemon/zygarde-50-power-construct': {
+        abilities: [{ ability: { name: 'power-construct' }, is_hidden: false }],
+    },
     // item picker lists: two categories and the berry list (the other categories 404 and are skipped)
     'item-category/held-items': { items: [{ name: 'leftovers' }, { name: 'assault-vest' }] },
     'item-category/choice': { items: [{ name: 'choice-scarf' }] },
@@ -320,6 +334,20 @@ describe('TeamViewer - adding and editing', () => {
         await userEvent.clear(search);
         await userEvent.type(search, 'blue');
         expect(await screen.findByText('blue orb')).toBeInTheDocument();       // added by name
+    });
+
+    it('Zygarde gets Power Construct from its merged form', async () => {
+        mockGet.mockResolvedValue({ data: {
+            name: 'Zygarde Test',
+            team_pokemon: [{ ...SAVED_TEAM.team_pokemon[0], species_id: 718, item: null, ability: 'aura-break' }],
+        } });
+        renderViewer();
+
+        await userEvent.click(await screen.findByText('zygarde 50'));
+        await userEvent.click(screen.getByRole('tab', { name: 'Details' }));
+
+        expect(screen.getByRole('radio', { name: /aura break/ })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: /power construct/ })).toBeInTheDocument();
     });
 
     it('ability cards fall back to the newest English flavor text', async () => {

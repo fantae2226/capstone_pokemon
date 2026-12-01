@@ -22,6 +22,7 @@ export const STAT_LABELS: Record<StatKey, string> = { hp: 'HP', atk: 'Atk', def:
 
 //team pokemon type
 export interface TeamPokemon extends PokemonImage{
+    types: string[];
     baseStats: Stats;
     moves: (string | null)[]; //always has 4 entries, null for empty move slots
     item?: string | null; //held item (ex: leftovers), from PokeAPI
@@ -78,13 +79,26 @@ export interface AbilityInfo {
     description: string;
 }
 
-export type DetailKind = 'move' | 'item' | 'ability';
+//a mega/primal form, read from PokeAPI when the editor needs it
+export interface FormInfo {
+    name: string;
+    types: string[];
+    baseStats: Stats;
+    abilities: string[]; //empty for the newest megas PokeAPI hasn't filled in yet
+    sprites: { 
+        default: string | null; 
+        shiny: string | null
+    };
+}
+
+export type DetailKind = 'move' | 'item' | 'ability' | 'pokemon';
 
 //every detail loaded so far, looked up by kind then name, ex: details.move['earthquake']
 export interface DetailMaps {
     move: Record<string, MoveInfo>;
     item: Record<string, ItemInfo>;
     ability: Record<string, AbilityInfo>;
+    pokemon: Record<string, FormInfo>; 
 }
 
 //one card in dashboard's Most used carousel: usage from our backend, rest from PokeAPI
