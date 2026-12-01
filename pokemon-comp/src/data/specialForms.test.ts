@@ -1,15 +1,15 @@
 import { describe, it, expect } from 'vitest';
 
-import { SPECIAL_FORMS, FORM_MERGES, specialFormFor, formLabel } from './specialForms';
+import { SPECIAL_FORMS, FORM_MERGES, COSMETIC_FORMS, specialFormFor, formLabel } from './specialForms';
 
 const NO_MOVES = [null, null, null, null];
 
 describe('SPECIAL_FORMS table', () => {
     const entries = Object.values(SPECIAL_FORMS).flat();
 
-    it('has every mega, both primals and the 13 stat-changing battle forms (97 + 2 + 13)', () => {
+    it('has every mega, both primals and the 14 stat-changing battle forms (97 + 2 + 14)', () => {
         const forms = new Set(entries.map(e => e.form));
-        expect(forms.size).toBe(112);
+        expect(forms.size).toBe(113);
         expect(entries.filter(e => e.kind === 'primal').map(e => e.form)).toEqual(['kyogre-primal', 'groudon-primal']);
     });
 
@@ -25,8 +25,11 @@ describe('SPECIAL_FORMS table', () => {
         });
     });
 
-    it('the merged Zygarde forms are the ones in the table', () => {
-        Object.values(FORM_MERGES).forEach(target => expect(SPECIAL_FORMS[target]).toBeDefined());
+    it('hidden forms never point at themselves, and are never a base in the table', () => {
+        Object.entries({ ...FORM_MERGES, ...COSMETIC_FORMS }).forEach(([hidden, target]) => {
+            expect(target, hidden).not.toBe(hidden);
+            expect(SPECIAL_FORMS[hidden], hidden).toBeUndefined();
+        });
     });
 });
 

@@ -81,7 +81,8 @@
     cursor: pointer;
 }
 
-.browser_filter_btn[aria-expanded="true"] {
+.browser_filter_btn[aria-expanded="true"],
+.browser_filter_btn[aria-pressed="true"] {
     background: #16233a;
 }
 

@@ -1,10 +1,12 @@
 import { useState } from "react";
 import type { PokemonSummary } from "@/types/pokemon";
 import { typeIcon } from "@/types/pokemon";
+import { baseOfForm } from "@/data/specialForms";
 import './PokemonBrowser.css';
 
 interface PokemonBrowserProps {
     pokemon: PokemonSummary[];
+    battleForms?: PokemonSummary[];
     moveNames: string[];
     fetchMoveLearners: (moves: string[]) => Promise<Set<string>>;
     onPick: (name: string) => void;
@@ -30,7 +32,7 @@ interface Filters {
 type FilterSection = 'ability' | 'moves' | 'types';
 
 
-export default function PokemonBrowser( { pokemon, moveNames ,fetchMoveLearners, onPick, onCancel } : PokemonBrowserProps){
+export default function PokemonBrowser( { pokemon, battleForms = [],moveNames ,fetchMoveLearners, onPick, onCancel } : PokemonBrowserProps){
     const ALL_TYPES = [
         'normal', 'fire', 'water', 'electric', 'grass', 'ice',
         'fighting', 'poison', 'ground', 'flying', 'psychic', 'bug',
@@ -42,6 +44,7 @@ export default function PokemonBrowser( { pokemon, moveNames ,fetchMoveLearners,
 
 
     const [query, setQuery] = useState('');
+    const [showForms, setShowForms] = useState(false);
     const [sort, setSort] = useState<Sort | null>(null);
 
     const [types, setTypes] = useState<string[]>([]);
@@ -58,12 +61,23 @@ export default function PokemonBrowser( { pokemon, moveNames ,fetchMoveLearners,
     const [section, setSection] = useState<FilterSection | null>(null);
     const [filterQuery, setFilterQuery] = useState('');
 
+    //the table's list: battle forms are added on the end when the toggle is on
+    const source = showForms ? [...pokemon, ...battleForms] : pokemon;
+
+    //forms learn their base pokemon's moves, so the move filter checks the base's id
+    const idByName = new Map(pokemon.map(p => [p.name, p.id]));
+
+    function learnerId(p: PokemonSummary){
+        const base = baseOfForm(p.name);
+        return base ? idByName.get(base) ?? p.id : p.id;
+    }
+
     const cleaned = query.trim().toLowerCase().replace(/\s+/g, '-');
-    const rows = pokemon
+    const rows = source
         .filter(p => p.name.includes(cleaned))
         .filter(p => types.every(t => p.types.includes(t)))
         .filter(p => ability === null || p.abilities.includes(ability))
-        .filter(p => moveLearners === null || moveLearners.has(p.id));
+        .filter(p => moveLearners === null || moveLearners.has(learnerId(p)));
 
     if(sort){
         const direction = sort.direction === 'asc' ? 1 : -1;
@@ -222,6 +236,14 @@ export default function PokemonBrowser( { pokemon, moveNames ,fetchMoveLearners,
                     aria-expanded={showFilterModal}
                 >
                     {showFilterModal ? 'Close Filters' : 'Add Filter'}
+                </button>
+                <button
+                    className="browser_filter_btn"
+                    onClick={() => setShowForms(prev => !prev)}
+                    disabled={battleForms.length === 0}
+                    aria-pressed={showForms}
+                >
+                    {showForms ? 'Hide Battle Forms' : 'Show Battle Forms'}
                 </button>
                 <span className="browser_count pc-mono">{rows.length} of {pokemon.length}</span>
             </div>

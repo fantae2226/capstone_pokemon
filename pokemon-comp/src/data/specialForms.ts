@@ -91,7 +91,10 @@ export const SPECIAL_FORMS: Record<string, SpecialForm[]> = {
     'chandelure': [{ form: 'chandelure-mega', kind: 'mega', item: 'chandelurite' }],
     'chesnaught': [{ form: 'chesnaught-mega', kind: 'mega', item: 'chesnaughtite' }],
     'delphox': [{ form: 'delphox-mega', kind: 'mega', item: 'delphoxite' }],
-    'greninja': [{ form: 'greninja-mega', kind: 'mega', item: 'greninjite' }],
+    'greninja': [
+        { form: 'greninja-mega', kind: 'mega', item: 'greninjite' },
+        { form: 'greninja-ash', kind: 'battle', label: 'Ash', ability: 'battle-bond' },
+    ],   //mega first, so holding greninjite wins over battle bond
     'pyroar-male': [{ form: 'pyroar-mega', kind: 'mega', item: 'pyroarite' }],
     'floette-eternal': [{ form: 'floette-mega', kind: 'mega', item: 'floettite' }],   //only the Eternal Flower form can mega evolve
     'malamar': [{ form: 'malamar-mega', kind: 'mega', item: 'malamarite' }],
@@ -102,7 +105,10 @@ export const SPECIAL_FORMS: Record<string, SpecialForm[]> = {
         { form: 'zygarde-mega', kind: 'mega', item: 'zygardite', ability: 'power-construct' },
         { form: 'zygarde-complete', kind: 'battle', label: 'Complete', ability: 'power-construct' },
     ],   //needs Power Construct as well as the stone
-    'zygarde-10': [{ form: 'zygarde-mega', kind: 'mega', item: 'zygardite', ability: 'power-construct' }],   //needs Power Construct as well as the stone
+    'zygarde-10': [
+        { form: 'zygarde-mega', kind: 'mega', item: 'zygardite', ability: 'power-construct' },
+        { form: 'zygarde-complete', kind: 'battle', label: 'Complete', ability: 'power-construct' },
+    ],   //needs Power Construct as well as the stone   
     'drampa': [{ form: 'drampa-mega', kind: 'mega', item: 'drampanite' }],
     'falinks': [{ form: 'falinks-mega', kind: 'mega', item: 'falinksite' }],
     'raichu': [
@@ -142,7 +148,7 @@ export const SPECIAL_FORMS: Record<string, SpecialForm[]> = {
     'meloetta-aria': [{ form: 'meloetta-pirouette', kind: 'battle', label: 'Pirouette', move: 'relic-song' }],
     'necrozma-dusk': [{ form: 'necrozma-ultra', kind: 'battle', label: 'Ultra', item: 'ultranecrozium-z' }],
     'necrozma-dawn': [{ form: 'necrozma-ultra', kind: 'battle', label: 'Ultra', item: 'ultranecrozium-z' }],
-    'greninja-battle-bond': [{ form: 'greninja-ash', kind: 'battle', label: 'Ash', ability: 'battle-bond' }],
+    'minior-red-meteor': [{ form: 'minior-red', kind: 'battle', label: 'Core', ability: 'shields-down' }],
     'terapagos': [{ form: 'terapagos-terastal', kind: 'battle', label: 'Terastal', ability: 'tera-shift' }],
 };
 
@@ -151,7 +157,46 @@ export const SPECIAL_FORMS: Record<string, SpecialForm[]> = {
 export const FORM_MERGES: Record<string, string> = {
     'zygarde-50-power-construct': 'zygarde-50',
     'zygarde-10-power-construct': 'zygarde-10',
+    'greninja-battle-bond': 'greninja',
+    'rockruff-own-tempo': 'rockruff',
 };
+
+//forms that only look different (same stats, types and abilities): hidden from the browser, and old saved teams open as the target
+export const COSMETIC_FORMS: Record<string, string> = {
+    //minior's colours: meteor and core (minior-red, the core form, is the battle form above so it isn't here)
+    'minior-orange-meteor': 'minior-red-meteor',
+    'minior-yellow-meteor': 'minior-red-meteor',
+    'minior-green-meteor': 'minior-red-meteor',
+    'minior-blue-meteor': 'minior-red-meteor',
+    'minior-indigo-meteor': 'minior-red-meteor',
+    'minior-violet-meteor': 'minior-red-meteor',
+    'minior-orange': 'minior-red-meteor',
+    'minior-yellow': 'minior-red-meteor',
+    'minior-green': 'minior-red-meteor',
+    'minior-blue': 'minior-red-meteor',
+    'minior-indigo': 'minior-red-meteor',
+    'minior-violet': 'minior-red-meteor',
+
+    'keldeo-resolute': 'keldeo-ordinary',
+    'zarude-dada': 'zarude',
+    'maushold-family-of-three': 'maushold-family-of-four',
+    'dudunsparce-three-segment': 'dudunsparce-two-segment',
+
+    'koraidon-limited-build': 'koraidon',
+    'koraidon-sprinting-build': 'koraidon',
+    'koraidon-swimming-build': 'koraidon',
+    'koraidon-gliding-build': 'koraidon',
+    'miraidon-low-power-mode': 'miraidon',
+    'miraidon-drive-mode': 'miraidon',
+    'miraidon-aquatic-mode': 'miraidon',
+    'miraidon-glide-mode': 'miraidon',
+};
+
+//the base pokemon a special form comes from (the first one listed, e.g. zygarde-mega -> zygarde-50), or null if it isn't a form
+export function baseOfForm(form: string): string | null {
+    const entry = Object.entries(SPECIAL_FORMS).find(([, forms]) => forms.some(f => f.form === form));
+    return entry ? entry[0] : null;
+}
 
 //the text for a form's toggle and ability tag: 'Mega', 'Primal', or the battle form's own label
 export function formLabel(form: SpecialForm){

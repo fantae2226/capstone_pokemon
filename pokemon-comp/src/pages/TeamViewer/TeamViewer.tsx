@@ -8,7 +8,7 @@ import PokemonEditor from "@/components/PokemonEditor/PokemonEditor";
 import Modal from "@/components/Modal/Modal";
 import PokemonBrowser from "@/components/PokemonBrowser/PokemonBrowser";
 import type { PokemonSummary, DetailKind, DetailMaps, MoveInfo, ItemInfo, AbilityInfo, FormInfo } from "@/types/pokemon";
-import { FORM_MERGES, SPECIAL_FORMS } from "@/data/specialForms";
+import { FORM_MERGES, SPECIAL_FORMS, COSMETIC_FORMS } from "@/data/specialForms";
 import './TeamViewer.css';
 import Navbar from "../Dashboard/Navbar";
 import axios from "axios";
@@ -104,8 +104,7 @@ const SPRITE_URL = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/spr
 let pokemonTableCache: Promise<PokemonSummary[]> | null = null;
 
 //excluded forms - costume and event forms that aren't battle only, causing the query to leave them in unless i manually remove them
-const EXCLUDED_FORMS = ['-totem', 'pikachu-', '-starter'];
-
+const EXCLUDED_FORMS = ['-totem', 'pikachu-', '-starter', 'eternatus-eternamax', 'gimmighoul-roaming'];
 
 
 //turns one raw GraphQL pokemon into the shape the table uses
@@ -154,6 +153,10 @@ function fetchAllPokemon(): Promise<PokemonSummary[]> {
     return pokemonTableCache;
 }
 
+//every mega / primal / battle form name with no dupes (zygarde-mega and necrozma-ultra are listed under two bases)
+const BATTLE_FORM_NAMES = Array.from(new Set(Object.values(SPECIAL_FORMS).flat().map(f => f.form)));
+
+
 //hides the FORM_MERGES rows and gives their abilities to the form they belong to
 function mergeForms(list: PokemonSummary[]): PokemonSummary[] {
     const byName = new Map(list.map(p => [p.name, p]));
@@ -165,11 +168,14 @@ function mergeForms(list: PokemonSummary[]): PokemonSummary[] {
         to.abilities = Array.from(new Set([...to.abilities, ...from.abilities]));
     }
 
-    return list.filter(p => !(p.name in FORM_MERGES));
+    return list.filter(p => 
+        !(p.name in FORM_MERGES) &&
+        !(p.name in COSMETIC_FORMS) &&
+        !BATTLE_FORM_NAMES.includes(p.name) 
+    );
 }
 
-//every mega / primal / battle form name with no dupes (zygarde-mega and necrozma-ultra are listed under two bases)
-const BATTLE_FORM_NAMES = Array.from(new Set(Object.values(SPECIAL_FORMS).flat().map(f => f.form)));
+
 
 let battleFormsCache: Promise<PokemonSummary[]> | null = null;
 
