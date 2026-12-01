@@ -8,7 +8,7 @@ import PokemonEditor from "@/components/PokemonEditor/PokemonEditor";
 import Modal from "@/components/Modal/Modal";
 import PokemonBrowser from "@/components/PokemonBrowser/PokemonBrowser";
 import type { PokemonSummary, DetailKind, DetailMaps, MoveInfo, ItemInfo, AbilityInfo, FormInfo } from "@/types/pokemon";
-import { FORM_MERGES, SPECIAL_FORMS, COSMETIC_FORMS } from "@/data/specialForms";
+import { FORM_MERGES, SPECIAL_FORMS, COSMETIC_FORMS, baseOfForm } from "@/data/specialForms";
 import './TeamViewer.css';
 import Navbar from "../Dashboard/Navbar";
 import axios from "axios";
@@ -525,7 +525,19 @@ export default function TeamViewer(){
         if(slot === null) return;
 
         try {
-            const pokemon = await fetchPokemon(name);
+            //a battle form row adds its base pokemon, already set up to unlock that form
+            const base = baseOfForm(name);
+            const form = base ? SPECIAL_FORMS[base].find(f => f.form === name) : undefined;
+
+            let pokemon = await fetchPokemon(base ?? name);
+            if(form){
+                pokemon = {
+                    ...pokemon,
+                    item: form.item ?? pokemon.item,
+                    ability: form.ability ?? pokemon.ability,
+                    moves: form.move ? [form.move, null, null, null] : pokemon.moves
+                };
+            }
             setTeam(prev => prev.map( (p, i) => (i === slot ? pokemon : p) ));
             openEditor(slot, pokemon);
             setPickingSlot(null);
