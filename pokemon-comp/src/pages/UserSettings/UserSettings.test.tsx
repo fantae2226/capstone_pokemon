@@ -289,11 +289,12 @@ describe('UserSettings - changing email or password', () => {
 });
 
 describe('UserSettings - logout', () => {
-    it('signs the user out', () => {
+    it('signs the user out and goes to the dashboard', () => {
         renderSettings();
 
         fireEvent.click(screen.getByRole('button', { name: 'Logout' }));
 
         expect(mockSignOut).toHaveBeenCalled();
+        expect(screen.getByText('Dashboard Page')).toBeInTheDocument();
     });
 });

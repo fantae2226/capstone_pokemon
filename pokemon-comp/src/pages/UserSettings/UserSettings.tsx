@@ -160,6 +160,12 @@ export default function UserSettings(){
 
     }
 
+    //log out and land on the public dashboard instead of the login page
+    async function handleLogout(){
+        navigate('/dashboard');           //leave the protected page first
+        await supabase.auth.signOut();
+    }
+
 
 
 
@@ -175,7 +181,7 @@ export default function UserSettings(){
                         <button className='return_btn' onClick={() => navigate("/dashboard")}>
                             ← Dashboard
                         </button>
-                        <button className='logout_btn' onClick={() => supabase.auth.signOut()}>
+                        <button className='logout_btn' onClick={handleLogout}>
                             Logout
                         </button>
                     </div>
