@@ -643,6 +643,7 @@ export default function TeamViewer(){
                         <Modal onClose={() => setPickingSlot(null)}>
                             <PokemonBrowser
                                 pokemon={allPokemon}
+                                battleForms={battleForms}
                                 moveNames={allMoveNames}
                                 fetchMoveLearners={fetchMoveLearners}
                                 onPick={handlePickPokemon}
