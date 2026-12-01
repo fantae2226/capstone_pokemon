@@ -2,6 +2,7 @@ import pokeball from '../../assets/Pokeball.png';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { PokemonImage } from '@/types/pokemon';
+import { spriteFallback } from '@/lib/utils';
 
 import './PokeTeamContainer.css';
 
@@ -41,12 +42,7 @@ export default function PokeTeamContainer({id, title, last_modified, pokemon = [
                         <img key={`slot-${i}`} 
                              src={pokemonSprite.spriteUrl}
                              alt={pokemonSprite.name}
-                             onError={e => {
-                                 //female sprite missing -> swap to the normal one (only once, so it can't loop)
-                                 if(pokemonSprite.fallbackUrl && e.currentTarget.src !== pokemonSprite.fallbackUrl){
-                                     e.currentTarget.src = pokemonSprite.fallbackUrl;
-                                 }
-                             }}
+                             onError={spriteFallback(pokemonSprite)}
                         />
                     ) : (
                         <img key={`empty-${i}`} 

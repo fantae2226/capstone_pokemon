@@ -10,9 +10,8 @@ import PokemonBrowser from "@/components/PokemonBrowser/PokemonBrowser";
 import type { PokemonSummary, DetailKind, DetailMaps, MoveInfo, ItemInfo, AbilityInfo } from "@/types/pokemon";
 import './TeamViewer.css';
 import Navbar from "../Dashboard/Navbar";
-import supabase from "@/lib/supabase";
 import axios from "axios";
-import { findStat } from "@/lib/utils";
+import { findStat, authHeader } from "@/lib/utils";
 
 const TEAM_SIZE = 6;
 const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
@@ -277,10 +276,6 @@ export default function TeamViewer(){
     const [saving, setSaving] = useState(false);
     const [status, setStatus] = useState('');
 
-    async function authHeader(){
-        const {data:{session}} = await supabase.auth.getSession();
-        return {Authorization: `Bearer ${session?.access_token}`};
-    }
 
     useEffect(() => {
         async function loadTeam() {

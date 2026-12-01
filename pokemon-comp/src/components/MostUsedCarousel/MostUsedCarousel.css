@@ -1,12 +1,268 @@
+.most_used {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* ---------- header ---------- */
+
+.most_used_header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.most_used_label {
+    font-size: 14px;
+    color: var(--pc-red-text);
+}
+
+.most_used_title {
+    margin: 2px 0 0;
+    font-size: 28px;
+    font-weight: 500;
+}
+
+.most_used_controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.most_used_scale {
+    font-size: 14px;
+    color: var(--pc-text-muted);
+}
+
+.pause_btn {
+    min-width: 110px;
+    height: 44px;
+    font-family: var(--pc-font-pixel);
+    font-size: 14px;
+}
+
+/* ---------- stage: the cards sit on top of each other and slide into place ---------- */
+
+.carousel_stage {
+    --card-w: 340px;
+    position: relative;
+    height: 640px;
+    overflow: hidden;
+}
+
 .usage_card {
     --shift: 0px;
     --scale: 1;
     position: absolute;
     top: 50%;
     left: 50%;
+    width: var(--card-w);
+    display: flex;
+    flex-direction: column;
+    background: var(--pc-panel-2);
+    border: 1px solid var(--pc-line);
     transform: translate(-50%, -50%) translateX(var(--shift)) scale(var(--scale));
     transition: transform 0.45s ease, opacity 0.45s ease;
+    cursor: pointer;
+}
+
+.usage_card.is_center {
+    z-index: 2;
+    opacity: 1;
+    border-color: #4a5670;
+    cursor: default;
+}
+
+.usage_card.is_prev,
+.usage_card.is_next {
+    z-index: 1;
+    opacity: 0.4;
+    --scale: 0.85;
 }
 
 .usage_card.is_prev { --shift: calc(var(--card-w) * -1.15); }
 .usage_card.is_next { --shift: calc(var(--card-w) * 1.15); }
+
+/* cards further away wait off to the side, invisible, so they slide in from the right direction */
+.usage_card.is_far_prev,
+.usage_card.is_far_next {
+    opacity: 0;
+    pointer-events: none;
+    --scale: 0.7;
+}
+
+.usage_card.is_far_prev { --shift: calc(var(--card-w) * -2.2); }
+.usage_card.is_far_next { --shift: calc(var(--card-w) * 2.2); }
+
+/* ---------- card ---------- */
+
+.usage_card_top {
+    position: relative;
+    height: 170px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.usage_pct {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    font-size: 14px;
+    color: var(--pc-text-muted);
+}
+
+.usage_sprite {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+}
+
+/* dark rank block slanting into a paper name strip */
+.usage_strip {
+    display: flex;
+    height: 64px;
+    border-top: 1px solid var(--pc-line);
+    border-bottom: 1px solid var(--pc-line);
+}
+
+.usage_rank {
+    width: 96px;
+    display: flex;
+    align-items: center;
+    padding-left: 18px;
+    font-size: 26px;
+    color: var(--pc-red-text);
+    background: var(--pc-bg);
+}
+
+.usage_name_block {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    margin-left: -18px;
+    padding-left: 30px;
+    color: var(--pc-paper-text);
+    background-color: var(--pc-paper);
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px, transparent 15px,
+        var(--pc-paper-line) 15px, var(--pc-paper-line) 16px
+    );
+    clip-path: polygon(18px 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.usage_name {
+    font-size: 20px;
+    font-weight: 500;
+    text-transform: capitalize;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.usage_types {
+    display: flex;
+    gap: 6px;
+}
+
+/* official labels are 5:1, set the height and let the width follow */
+.usage_type {
+    height: 20px;
+    width: auto;
+}
+
+.usage_hexagon {
+    display: flex;
+    justify-content: center;
+    padding: 18px 16px 0;
+}
+
+/* smaller than the editor's, so the stat labels around it fit inside the card */
+.usage_hexagon .stat_hexagon {
+    max-width: 250px;
+    overflow: visible;
+}
+
+.usage_bst {
+    padding: 4px 0 18px;
+    text-align: center;
+    font-size: 15px;
+    color: var(--pc-text-muted);
+}
+
+/* ---------- arrows + dots ---------- */
+
+.carousel_arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 3;
+    width: 52px;
+    height: 52px;
+    transform: translateY(-50%);
+    font-size: 28px;
+    color: var(--pc-text);
+    background: var(--pc-panel-2);
+    border: 1px solid var(--pc-line);
+    cursor: pointer;
+}
+
+.carousel_arrow:hover {
+    border-color: var(--pc-blue);
+}
+
+.carousel_arrow_prev { left: 18px; }
+.carousel_arrow_next { right: 18px; }
+
+.carousel_dots {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.carousel_dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border: none;
+    background: var(--pc-line);
+    cursor: pointer;
+    transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.carousel_dot.active {
+    width: 22px;
+    background: var(--pc-blue-text);
+}
+
+/* ---------- narrow screens: just the center card ---------- */
+
+@media (max-width: 760px) {
+    .carousel_stage {
+        --card-w: 280px;
+        height: 560px;
+    }
+
+    .usage_card.is_prev,
+    .usage_card.is_next {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .carousel_arrow {
+        width: 40px;
+        height: 40px;
+        font-size: 22px;
+    }
+
+    .carousel_arrow_prev { left: 4px; }
+    .carousel_arrow_next { right: 4px; }
+
+    .usage_type {
+        height: 16px;
+    }
+}

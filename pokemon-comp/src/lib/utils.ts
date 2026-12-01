@@ -2,9 +2,16 @@ import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 import supabase from "@/lib/supabase"
 import type { PokemonTeam, PokemonImage } from "@/types/pokemon"
+import type { SyntheticEvent } from "react"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
+}
+
+//token header for the normal logged in routes (moved from BrowseTeams and TeamViewer)
+export async function authHeader(){
+  const {data: {session}} = await supabase.auth.getSession();
+  return { Authorization: `Bearer ${session?.access_token}` };
 }
 
 //where admin's work id is kept for the tab
@@ -46,6 +53,15 @@ export function rowToTeam(row: any): PokemonTeam {
         title: row.name,
         last_modified: new Date(row.updated_at),
         pokemon
+    };
+}
+
+//onError for a team sprite: if the female sprite doesn't exist, swap to the normal one (only once, so it can't loop)
+export function spriteFallback(sprite: PokemonImage){
+    return (e: SyntheticEvent<HTMLImageElement>) => {
+        if(sprite.fallbackUrl && e.currentTarget.src !== sprite.fallbackUrl){
+            e.currentTarget.src = sprite.fallbackUrl;
+        }
     };
 }
 

@@ -1,10 +1,10 @@
 import { HexagonBackground } from "@/components/animate-ui/components/backgrounds/hexagon"
-import { useState, useEffect, type SubmitEvent } from "react"
+import { useState, useEffect} from "react"
 import axios from "axios"
-import supabase from "@/lib/supabase"
 import PokeTeamContainer from "@/components/EditTeams/PokeTeamContainer"
+import ImportTeamForm from "@/components/ImportTeamForm/ImportTeamForm"
 import type { PokemonTeam } from "@/types/pokemon"
-import { rowToTeam } from "@/lib/utils"
+import { rowToTeam, authHeader } from "@/lib/utils"
 import Navbar from "../Dashboard/Navbar";
 import "./BrowseTeams.css";
 
@@ -17,15 +17,9 @@ const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 //page that holds all of a users teams
 export default function BrowseTeams(){
     const [teams, setTeams] = useState<PokemonTeam[]>([]);
-    const [importCode, setImportCode] = useState('');
-    const [importError, setImportError] = useState('');
+    
 
-    //quick function to do session checking
-    async function authHeader(){
-        const {data:{session}} = await supabase.auth.getSession();
-        return {Authorization: `Bearer ${session?.access_token}`};
-    }
-
+    
     //load the logged in user's teams when the page opens
     useEffect(() => {
         async function loadTeams() {
@@ -77,21 +71,7 @@ export default function BrowseTeams(){
         }
     }
 
-    //function to import a team from a share code
-    async function importTeam(e: SubmitEvent<HTMLFormElement>) {
-        e.preventDefault();
-        setImportError('');
-
-        try{
-            const res = await axios.post(`${API}/teams/import`, {code: importCode}, {headers: await authHeader()});
-            setTeams(prev => [...prev, rowToTeam(res.data)]);
-            setImportCode('');
-        } catch (error){
-            setImportError(axios.isAxiosError(error) && error.response?.data?.error
-            ? error.response.data.error
-            : 'Could not import team');
-        }
-    }
+    
 
     //function to get/make team share code
     async function shareTeam(id: string): Promise<string | null> {
@@ -119,18 +99,7 @@ export default function BrowseTeams(){
                             </h1>
                         </div>
                         <div className="browse_teams_actions">
-                            <form className="import_form" onSubmit={importTeam}>
-                                <input
-                                    className="import_input"
-                                    value={importCode}
-                                    onChange={e => setImportCode(e.target.value)}
-                                    placeholder="Enter team code"
-                                    inputMode="numeric"
-                                    maxLength={14}
-                                />
-                                <button type="submit" className="pc-btn">Import</button>
-                                {importError && <span className="import_error">{importError}</span>}
-                            </form>
+                            <ImportTeamForm onImported={team => setTeams(prev => [...prev, team])} />
                             <button className="add_btn pc-btn pc-btn-primary" onClick={addTeam}>
                                 Add Team
                             </button>
