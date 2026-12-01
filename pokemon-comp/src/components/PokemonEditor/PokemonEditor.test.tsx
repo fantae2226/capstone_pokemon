@@ -5,6 +5,9 @@ import { userEvent } from '@testing-library/user-event';
 import PokemonEditor from './PokemonEditor';
 import type { TeamPokemon, DetailMaps } from '@/types/pokemon';
 
+// utils (used by the editor) imports supabase; the editor never calls it, so a stub is enough
+vi.mock('@/lib/supabase', () => ({ default: { auth: {} } }));
+
 // ---------- test data ----------
 
 // a level 50 Jolly Garchomp: 252 Atk / 4 SpD / 252 Spe, 2 EVs left
