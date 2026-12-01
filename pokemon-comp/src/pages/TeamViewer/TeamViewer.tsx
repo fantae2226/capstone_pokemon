@@ -33,6 +33,16 @@ async function fetchPokemon(idOrName:number | string): Promise<TeamPokemon> {
 
     const data = await res.json();
     
+    //old saved teams can hold a form that's now hidden: load the pokemon it belongs to instead
+    const mergedInto = FORM_MERGES[data.name];
+    const target = mergedInto ?? COSMETIC_FORMS[data.name];
+    if(target){
+        const pokemon = await fetchPokemon(target);
+        if(!mergedInto) return pokemon;
+
+        //a merged form (zygarde power construct, greninja battle bond...) keeps its own ability selected
+        return { ...pokemon, ability: data.abilities[0]?.ability.name ?? pokemon.ability };
+    }
 
     const speciesRes = await fetch(data.species.url);
     if(!speciesRes.ok) throw new Error(`PokeAPI species request failed: ${speciesRes.status}`);
