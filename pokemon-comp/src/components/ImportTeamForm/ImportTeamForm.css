@@ -1,7 +1,7 @@
 .import_form {
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+    flex-direction: column;
+    gap: 6px;
 }
 
 .import_input {
@@ -16,8 +16,17 @@
     letter-spacing: 1px;
 }
 
+/* input + button side by side */
+.import_row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
 .import_error {
-    width: 100%;
+    /* as wide as the input + button row, but never makes the form wider */
+    width: 0;
+    min-width: 100%;
     color: var(--pc-red-text);
     font-size: 13px;
 }

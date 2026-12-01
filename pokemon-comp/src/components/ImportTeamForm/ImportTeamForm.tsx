@@ -33,16 +33,21 @@ export default function ImportTeamForm({ onImported }: ImportTeamFormProps){
 
     return (
         <form className="import_form" onSubmit={importTeam}>
-            <input
-                className="import_input"
-                value={importCode}
-                onChange={e => setImportCode(e.target.value)}
-                placeholder="Enter team code"
-                inputMode="numeric"
-                maxLength={14}
-            />
-            <button type="submit" className="pc-btn">Import</button>
-            {importError && <span className="import_error">{importError}</span>}
+            <div className="import_row">
+                <input
+                    className="import_input"
+                    value={importCode}
+                    onChange={e => {
+                        setImportCode(e.target.value);
+                        setImportError(''); //typing again clears the old error
+                    }}
+                    placeholder="Enter team code"
+                    inputMode="numeric"
+                    maxLength={14}
+                />
+                <button type="submit" className="pc-btn">Import</button>
+            </div>
+            {importError && <span className="import_error" role="alert">{importError}</span>}
         </form>
     );
 }

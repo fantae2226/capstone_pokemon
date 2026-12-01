@@ -1,0 +1,104 @@
+/* dark row with a slanted paper name block on the left, sprites in the middle, Edit on the right */
+.recent_row {
+    display: grid;
+    grid-template-columns: minmax(260px, 340px) 1fr auto;
+    align-items: center;
+    min-height: 84px;
+    background: var(--pc-panel);
+    border: 1px solid var(--pc-line);
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+}
+
+.recent_row:hover {
+    border-color: var(--pc-blue);
+}
+
+.recent_row_name {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 12px 52px 12px 22px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 30px) 100%, 0 100%);
+}
+
+.recent_row_title {
+    font-size: 21px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.recent_row_meta {
+    font-size: 14px;
+    color: var(--pc-paper-muted);
+}
+
+.recent_row_sprites {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 16px;
+}
+
+.recent_slot {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--pc-panel-2);
+    border: 1px solid var(--pc-line);
+}
+
+.recent_slot img {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+}
+
+.recent_slot_empty {
+    background: transparent;
+    border-style: dashed;
+}
+
+.recent_row_edit {
+    padding: 0 26px;
+    height: 100%;
+    font-size: 16px;
+    color: var(--pc-blue-text);
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.recent_row_edit:hover {
+    text-decoration: underline;
+}
+
+/* narrow screens: name + Edit on top, sprites underneath */
+@media (max-width: 760px) {
+    .recent_row {
+        grid-template-columns: 1fr auto;
+    }
+
+    .recent_row_sprites {
+        grid-column: 1 / -1;
+        order: 3;
+        gap: 6px;
+    }
+
+    .recent_slot {
+        width: 44px;
+        height: 44px;
+    }
+
+    .recent_slot img {
+        width: 40px;
+        height: 40px;
+    }
+}

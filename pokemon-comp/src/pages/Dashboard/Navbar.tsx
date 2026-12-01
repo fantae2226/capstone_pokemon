@@ -3,6 +3,7 @@ import Pokeball from '@/assets/Pokeball.png'
 import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom';
 import { WORK_ID_KEY } from '@/lib/utils';
+import { useAuth } from '@/context/AuthContext';
 import './Navbar.css'
 
 // Checking if new repo works
@@ -12,6 +13,7 @@ export default function Navbar(){
     const navigate = useNavigate();
     const { pathname } = useLocation();
     const isAdmin = sessionStorage.getItem(WORK_ID_KEY) !== null;
+    const { session } = useAuth();
 
 
     return (
@@ -57,15 +59,20 @@ export default function Navbar(){
                     </div>
                 )}
                 <div className='nav_link'>
-                    <button className='user' 
-                        value="user_settings"
-                        onClick={() => navigate('/user-settings')} 
-                    >
-                        <div className="user_wrapper">
-                            <img className='user_profile' src={User}/>
-                            <div className="username">TestUser1</div>
-                        </div>
-                    </button>
+                    {session ? (
+                        <button className='user' 
+                            value="user_settings"
+                            onClick={() => navigate('/user-settings')} 
+                        >
+                            <div className="user_wrapper">
+                                <img className='user_profile' src={User}/>
+                                <div className="username">TestUser1</div>
+                            </div>
+                        </button>
+                    ) : (
+                        //the dashboard is public, so logged out visitors get a way back to the login page
+                        <button onClick={() => navigate('/')}>Sign in</button>
+                    )}
                 </div>
             </div>
         </div>

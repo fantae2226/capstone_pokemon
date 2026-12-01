@@ -65,6 +65,23 @@ export function spriteFallback(sprite: PokemonImage){
     };
 }
 
+//how long ago a date was, in words: "just now", "5 minutes ago", "2 hours ago", "yesterday", "4 days ago"
+//a week or older just shows the date. now can be passed in so tests can pick the time
+export function timeAgo(date: Date, now: Date = new Date()){
+    const minutes = Math.floor((now.getTime() - date.getTime()) / 60000);
+    if(minutes < 1) return 'just now';
+    if(minutes < 60) return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} ago`;
+
+    const hours = Math.floor(minutes / 60);
+    if(hours < 24) return `${hours} ${hours === 1 ? 'hour' : 'hours'} ago`;
+
+    const days = Math.floor(hours / 24);
+    if(days === 1) return 'yesterday';
+    if(days < 7) return `${days} days ago`;
+
+    return date.toLocaleDateString();
+}
+
 //one entry of PokeAPI's stats list (the REST api and GraphQL use the same shape)
 type RawStat = {
   base_stat: number;

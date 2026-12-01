@@ -2,7 +2,7 @@ import { HexagonBackground } from "@/components/animate-ui/components/background
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
-import PokeTeamContainer from "@/components/EditTeams/PokeTeamContainer";
+import PokeTeamContainer from "@/components/PokeTeamContainer/PokeTeamContainer";
 import { adminHeaders, rowToTeam } from "@/lib/utils";
 import type { PokemonTeam } from "@/types/pokemon";
 import Navbar from "../Dashboard/Navbar";

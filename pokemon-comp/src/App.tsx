@@ -23,8 +23,10 @@ function App() {
             <Route path="/" element={<LoginSignup />} />
           </Route>
           
+          {/* public: logged out visitors see Most Used and a sign in prompt */}
+          <Route path="/dashboard" element={<Dashboard />} />
+          
           <Route element={<ProtectedRoute />}>
-            <Route path="/dashboard" element={<Dashboard />} />
             <Route path='/user-settings' element={<UserSettings />} />
             <Route path='/team-viewer/:teamId' element={<TeamViewer />} />
             <Route path='/browse-teams' element={<BrowseTeams />} />

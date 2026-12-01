@@ -6,3 +6,71 @@
     flex-direction: column;
     gap: 48px;
 }
+
+/* ---------- your teams ---------- */
+
+.your_teams {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.your_teams_header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.your_teams_label {
+    font-size: 14px;
+    color: var(--pc-blue-text);
+}
+
+.your_teams_title {
+    margin: 2px 0 0;
+    font-size: 28px;
+    font-weight: 500;
+}
+
+.your_teams_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.new_team_btn {
+    height: 44px;
+    padding: 0 24px;
+    font-family: var(--pc-font-pixel);
+    font-size: 15px;
+}
+
+.recent_rows {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* signed out / no teams yet */
+.teams_prompt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 32px;
+}
+
+.teams_prompt_title {
+    font-size: 22px;
+    font-weight: 500;
+}
+
+.teams_prompt_text {
+    margin: 6px 0 0;
+    max-width: 640px;
+    color: var(--pc-text-muted);
+}

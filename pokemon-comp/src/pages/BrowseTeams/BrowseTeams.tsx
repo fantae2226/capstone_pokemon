@@ -1,7 +1,7 @@
 import { HexagonBackground } from "@/components/animate-ui/components/backgrounds/hexagon"
 import { useState, useEffect} from "react"
 import axios from "axios"
-import PokeTeamContainer from "@/components/EditTeams/PokeTeamContainer"
+import PokeTeamContainer from "@/components/PokeTeamContainer/PokeTeamContainer"
 import ImportTeamForm from "@/components/ImportTeamForm/ImportTeamForm"
 import type { PokemonTeam } from "@/types/pokemon"
 import { rowToTeam, authHeader } from "@/lib/utils"
