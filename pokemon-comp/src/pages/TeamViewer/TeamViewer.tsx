@@ -12,6 +12,7 @@ import './TeamViewer.css';
 import Navbar from "../Dashboard/Navbar";
 import supabase from "@/lib/supabase";
 import axios from "axios";
+import { findStat } from "@/lib/utils";
 
 const TEAM_SIZE = 6;
 const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
@@ -31,7 +32,7 @@ async function fetchPokemon(idOrName:number | string): Promise<TeamPokemon> {
     if(!res.ok) throw new Error(`PokeAPI request failed: ${res.status}`);
 
     const data = await res.json();
-    const stat = (name: string) => data.stats.find((s: any) => s.stat.name === name).base_stat;
+    
 
     const speciesRes = await fetch(data.species.url);
     if(!speciesRes.ok) throw new Error(`PokeAPI species request failed: ${speciesRes.status}`);
@@ -52,12 +53,12 @@ async function fetchPokemon(idOrName:number | string): Promise<TeamPokemon> {
         name: data.name,
         spriteUrl: home.front_default ?? pokeball,
         baseStats: {
-            hp: stat('hp'),
-            atk: stat('attack'),
-            def: stat('defense'),
-            spatk: stat('special-attack'),
-            spdef: stat('special-defense'),
-            spe: stat('speed')
+            hp: findStat(data.stats, 'hp'),
+            atk: findStat(data.stats, 'attack'),
+            def: findStat(data.stats, 'defense'),
+            spatk: findStat(data.stats, 'special-attack'),
+            spdef: findStat(data.stats, 'special-defense'),
+            spe: findStat(data.stats, 'speed')
         },
         moves: [null, null, null, null],
         item: null,
@@ -89,10 +90,7 @@ let pokemonTableCache: Promise<PokemonSummary[]> | null = null;
 //excluded forms - costume and event forms that aren't battle only, causing the query to leave them in unless i manually remove them
 const EXCLUDED_FORMS = ['-totem', 'pikachu-', '-starter'];
 
-//finds one stat.s value in the rawGraphQL stat list, 0 if missing
-function findStat(rawStats: any[], apiName: string): number {
-    return rawStats.find(s => s.stat.name === apiName)?.base_stat ?? 0;
-}
+
 
 //turns one raw GraphQL pokemon into the shape the table uses
 function toSummary(raw: any): PokemonSummary {

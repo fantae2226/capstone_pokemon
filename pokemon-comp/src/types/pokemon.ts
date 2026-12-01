@@ -87,6 +87,16 @@ export interface DetailMaps {
     ability: Record<string, AbilityInfo>;
 }
 
+//one card in dashboard's Most used carousel: usage from our backend, rest from PokeAPI
+export interface UsageCard {
+    rank: number;
+    usage: number;
+    name: string;
+    types: string[];
+    spriteUrl: string;
+    baseStats: Stats;
+}
+
 //Scarlet/Violet type labels from PokeAPI, looked up by PokeAPI's type id
 const TYPE_ICON_URL = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet';
 const TYPE_IDS: Record<string, number> = {

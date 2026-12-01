@@ -1,0 +1,12 @@
+.usage_card {
+    --shift: 0px;
+    --scale: 1;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) translateX(var(--shift)) scale(var(--scale));
+    transition: transform 0.45s ease, opacity 0.45s ease;
+}
+
+.usage_card.is_prev { --shift: calc(var(--card-w) * -1.15); }
+.usage_card.is_next { --shift: calc(var(--card-w) * 1.15); }

@@ -48,3 +48,14 @@ export function rowToTeam(row: any): PokemonTeam {
         pokemon
     };
 }
+
+//one entry of PokeAPI's stats list (the REST api and GraphQL use the same shape)
+type RawStat = {
+  base_stat: number;
+  stat: {name: string }
+};
+
+//finds one stat.s value in the rawGraphQL stat list, 0 if missing
+export function findStat(rawStats: RawStat[], apiName: string): number {
+    return rawStats.find(s => s.stat.name === apiName)?.base_stat ?? 0;
+}
