@@ -66,6 +66,13 @@ const DETAILS: DetailMaps = {
             abilities: ['primordial-sea'],
             sprites: { default: 'kyogre-primal.png', shiny: null },
         },
+        'zacian-crowned': {
+            name: 'zacian-crowned',
+            types: ['fairy', 'steel'],
+            baseStats: { hp: 92, atk: 150, def: 115, spatk: 80, spdef: 115, spe: 148 },
+            abilities: ['intrepid-sword'],
+            sprites: { default: 'zacian-crowned.png', shiny: null },
+        },
         'rayquaza-mega': {
             name: 'rayquaza-mega',
             types: ['dragon', 'flying'],
@@ -465,5 +472,14 @@ describe('PokemonEditor - mega and primal view', () => {
 
         renderEditor(makeGarchomp({ name: 'rayquaza', item: 'life-orb', moves: ['dragon-ascent', null, null, null] }));
         expect(screen.getByRole('button', { name: 'Mega' })).toBeInTheDocument();
+    });
+
+    it('battle forms use their own label: Zacian with the Rusted Sword is "Crowned"', async () => {
+        renderEditor(makeGarchomp({ name: 'zacian', item: 'rusted-sword', ability: 'intrepid-sword', types: ['fairy'] }));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Crowned' }));
+
+        expect(screen.getByText('zacian crowned')).toBeInTheDocument();
+        expect(screen.getByAltText('steel')).toBeInTheDocument();   // gains the Steel type
     });
 });

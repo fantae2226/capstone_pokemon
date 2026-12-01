@@ -1,26 +1,27 @@
 import { describe, it, expect } from 'vitest';
 
-import { SPECIAL_FORMS, FORM_MERGES, specialFormFor } from './specialForms';
+import { SPECIAL_FORMS, FORM_MERGES, specialFormFor, formLabel } from './specialForms';
 
 const NO_MOVES = [null, null, null, null];
 
 describe('SPECIAL_FORMS table', () => {
     const entries = Object.values(SPECIAL_FORMS).flat();
 
-    it('has every mega and both primals (97 + 2 forms)', () => {
+    it('has every mega, both primals and the 13 stat-changing battle forms (97 + 2 + 13)', () => {
         const forms = new Set(entries.map(e => e.form));
-        expect(forms.size).toBe(99);
+        expect(forms.size).toBe(112);
         expect(entries.filter(e => e.kind === 'primal').map(e => e.form)).toEqual(['kyogre-primal', 'groudon-primal']);
     });
 
-    it('every form needs an item or a move to unlock it', () => {
-        entries.forEach(e => expect(Boolean(e.item || e.move), e.form).toBe(true));
+    it('every form needs an item, a move or an ability to unlock it', () => {
+        entries.forEach(e => expect(Boolean(e.item || e.move || e.ability), e.form).toBe(true));
     });
 
-    it('every form name matches its kind', () => {
+    it('mega and primal names match their kind, and every battle form has a label', () => {
         entries.forEach(e => {
-            const pattern = e.kind === 'mega' ? /-mega(-[xyz])?$/ : /-primal$/;
-            expect(e.form, e.form).toMatch(pattern);
+            if(e.kind === 'mega') expect(e.form, e.form).toMatch(/-mega(-[xyz])?$/);
+            if(e.kind === 'primal') expect(e.form, e.form).toMatch(/-primal$/);
+            if(e.kind === 'battle') expect(e.label, e.form).toBeTruthy();
         });
     });
 
@@ -65,5 +66,30 @@ describe('specialFormFor', () => {
         expect(kyogre).toEqual({ form: 'kyogre-primal', kind: 'primal', item: 'blue-orb' });
         expect(specialFormFor('kyogre', 'red-orb', NO_MOVES, 'drizzle')).toBeNull();
         expect(specialFormFor('groudon', 'red-orb', NO_MOVES, 'drought')?.form).toBe('groudon-primal');
+    });
+
+    it('Zygarde: Mega with Zygardite, Complete without it, nothing without Power Construct', () => {
+        expect(specialFormFor('zygarde-50', 'zygardite', NO_MOVES, 'power-construct')?.form).toBe('zygarde-mega');
+        expect(specialFormFor('zygarde-50', 'leftovers', NO_MOVES, 'power-construct')?.form).toBe('zygarde-complete');
+        expect(specialFormFor('zygarde-10', null, NO_MOVES, 'power-construct')?.form).toBe('zygarde-complete');
+        expect(specialFormFor('zygarde-50', null, NO_MOVES, 'aura-break')).toBeNull();
+    });
+
+    it('battle forms unlock with their item, move or ability', () => {
+        expect(specialFormFor('zacian', 'rusted-sword', NO_MOVES, 'intrepid-sword')?.form).toBe('zacian-crowned');
+        expect(specialFormFor('zacian', 'leftovers', NO_MOVES, 'intrepid-sword')).toBeNull();
+        expect(specialFormFor('aegislash-shield', 'leftovers', NO_MOVES, 'stance-change')?.form).toBe('aegislash-blade');
+        expect(specialFormFor('darmanitan-galar-standard', null, NO_MOVES, 'zen-mode')?.form).toBe('darmanitan-galar-zen');
+        expect(specialFormFor('darmanitan-galar-standard', null, NO_MOVES, 'gorilla-tactics')).toBeNull();
+        expect(specialFormFor('meloetta-aria', null, ['relic-song', null, null, null], 'serene-grace')?.form).toBe('meloetta-pirouette');
+        expect(specialFormFor('necrozma-dawn', 'ultranecrozium-z', NO_MOVES, 'prism-armor')?.form).toBe('necrozma-ultra');
+    });
+});
+
+describe('formLabel', () => {
+    it('says Mega, Primal, or the battle form\'s own label', () => {
+        expect(formLabel({ form: 'charizard-mega-x', kind: 'mega', item: 'charizardite-x' })).toBe('Mega');
+        expect(formLabel({ form: 'kyogre-primal', kind: 'primal', item: 'blue-orb' })).toBe('Primal');
+        expect(formLabel(SPECIAL_FORMS['zacian'][0])).toBe('Crowned');
     });
 });

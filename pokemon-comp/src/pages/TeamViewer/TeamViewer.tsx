@@ -213,7 +213,8 @@ const ITEM_CATEGORIES = [
 ];
 
 //primal orbs are plot advancement but also trigger unique forms so they need to be added by hand
-const EXTRA_ITEMS = ['red-orb', 'blue-orb'];
+//ultranecrozium z is a z-crystal (the rest aren't usable here) but it turns necrozma ultra, so it's added too
+const EXTRA_ITEMS = ['red-orb', 'blue-orb', 'ultranecrozium-z'];
 
 let itemNamesCache: Promise<string[]> | null = null;
 

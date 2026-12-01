@@ -1,6 +1,6 @@
 import type { TeamPokemon, Stats, StatKey, DetailKind, DetailMaps, MoveInfo, ItemInfo } from "@/types/pokemon";
 import { STAT_LABELS, typeSmallIcon, typeIcon } from "@/types/pokemon";
-import { specialFormFor } from "@/data/specialForms";
+import { specialFormFor, formLabel } from "@/data/specialForms";
 import { useState, useEffect, useCallback } from "react";
 import SearchPicker from "../SearchPicker/SearchPicker";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../animate-ui/components/radix/tabs";
@@ -272,8 +272,7 @@ export default function PokemonEditor( { pokemon, onChange, itemOptions, details
         //mega view: the toggle is on, the pokemon still qualifies, and the form's data has loaded
     const formInfo = specialForm ? details.pokemon[specialForm] : undefined;
     const specialView = showSpecial && formInfo ? formInfo : null;
-    const specialLabel = special?.kind === 'primal' ? 'Primal' : 'Mega';
-
+    const specialLabel = special ? formLabel(special) : '';
     //the form's ability, but only if PokeAPI lists one: the newest megas don't have theirs yet, so they keep their own
     const specialAbility = specialView?.abilities[0] ?? null;
     useEffect(() => {
@@ -528,6 +527,7 @@ export default function PokemonEditor( { pokemon, onChange, itemOptions, details
                                     key={a.name}
                                     type="button"
                                     role="radio"
+                                    disabled={specialAbility !== null}
                                     aria-checked={pokemon.ability === a.name}
                                     className={`ability_option pc-label-row pc-paper ${pokemon.ability === a.name ? 'ability_selected' : ''}`}
                                     onClick={() => onChange({ ability: a.name })}

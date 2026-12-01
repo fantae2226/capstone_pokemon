@@ -1,11 +1,12 @@
 //special battle forms: megas (mega stone, or Dragon Ascent for Rayquaza) and primals (red / blue orb)
 //generated from PokeAPI's data: every mega stone in the mega-stones item category maps to exactly one entry below
 
-export type SpecialFormKind = 'mega' | 'primal';
+export type SpecialFormKind = 'mega' | 'primal' | 'battle';
 
 export interface SpecialForm {
     form: string;           //the battle form's PokeAPI name, e.g. 'charizard-mega-x'
     kind: SpecialFormKind;
+    label?: string;
     item?: string;          //held item it needs (a mega stone or an orb)
     move?: string;          //move it must know instead (Rayquaza)
     ability?: string;       //ability it must have as well (Zygarde)
@@ -97,7 +98,10 @@ export const SPECIAL_FORMS: Record<string, SpecialForm[]> = {
     'barbaracle': [{ form: 'barbaracle-mega', kind: 'mega', item: 'barbaracite' }],
     'dragalge': [{ form: 'dragalge-mega', kind: 'mega', item: 'dragalgite' }],
     'hawlucha': [{ form: 'hawlucha-mega', kind: 'mega', item: 'hawluchanite' }],
-    'zygarde-50': [{ form: 'zygarde-mega', kind: 'mega', item: 'zygardite', ability: 'power-construct' }],   //needs Power Construct as well as the stone
+    'zygarde-50': [
+        { form: 'zygarde-mega', kind: 'mega', item: 'zygardite', ability: 'power-construct' },
+        { form: 'zygarde-complete', kind: 'battle', label: 'Complete', ability: 'power-construct' },
+    ],   //needs Power Construct as well as the stone
     'zygarde-10': [{ form: 'zygarde-mega', kind: 'mega', item: 'zygardite', ability: 'power-construct' }],   //needs Power Construct as well as the stone
     'drampa': [{ form: 'drampa-mega', kind: 'mega', item: 'drampanite' }],
     'falinks': [{ form: 'falinks-mega', kind: 'mega', item: 'falinksite' }],
@@ -126,6 +130,20 @@ export const SPECIAL_FORMS: Record<string, SpecialForm[]> = {
 
     'kyogre': [{ form: 'kyogre-primal', kind: 'primal', item: 'blue-orb' }],   //primal reversion: Blue Orb
     'groudon': [{ form: 'groudon-primal', kind: 'primal', item: 'red-orb' }],   //primal reversion: Red Orb
+        //other in-battle forms that change stats (forms that only change the sprite, like castform's, are left out)
+    'zacian': [{ form: 'zacian-crowned', kind: 'battle', label: 'Crowned', item: 'rusted-sword' }],
+    'zamazenta': [{ form: 'zamazenta-crowned', kind: 'battle', label: 'Crowned', item: 'rusted-shield' }],
+    'aegislash-shield': [{ form: 'aegislash-blade', kind: 'battle', label: 'Blade', ability: 'stance-change' }],
+    'darmanitan-standard': [{ form: 'darmanitan-zen', kind: 'battle', label: 'Zen', ability: 'zen-mode' }],
+    'darmanitan-galar-standard': [{ form: 'darmanitan-galar-zen', kind: 'battle', label: 'Zen', ability: 'zen-mode' }],
+    'palafin-zero': [{ form: 'palafin-hero', kind: 'battle', label: 'Hero', ability: 'zero-to-hero' }],
+    'wishiwashi-solo': [{ form: 'wishiwashi-school', kind: 'battle', label: 'School', ability: 'schooling' }],
+    'eiscue-ice': [{ form: 'eiscue-noice', kind: 'battle', label: 'Noice', ability: 'ice-face' }],
+    'meloetta-aria': [{ form: 'meloetta-pirouette', kind: 'battle', label: 'Pirouette', move: 'relic-song' }],
+    'necrozma-dusk': [{ form: 'necrozma-ultra', kind: 'battle', label: 'Ultra', item: 'ultranecrozium-z' }],
+    'necrozma-dawn': [{ form: 'necrozma-ultra', kind: 'battle', label: 'Ultra', item: 'ultranecrozium-z' }],
+    'greninja-battle-bond': [{ form: 'greninja-ash', kind: 'battle', label: 'Ash', ability: 'battle-bond' }],
+    'terapagos': [{ form: 'terapagos-terastal', kind: 'battle', label: 'Terastal', ability: 'tera-shift' }],
 };
 
 //forms PokeAPI lists as separate pokemon that are really the same one with another ability
@@ -134,6 +152,13 @@ export const FORM_MERGES: Record<string, string> = {
     'zygarde-50-power-construct': 'zygarde-50',
     'zygarde-10-power-construct': 'zygarde-10',
 };
+
+//the text for a form's toggle and ability tag: 'Mega', 'Primal', or the battle form's own label
+export function formLabel(form: SpecialForm){
+    if(form.kind === 'mega') return 'Mega';
+    if(form.kind === 'primal') return 'Primal';
+    return form.label ?? 'Form';
+}
 
 //the special form a pokemon turns into with its current item, moves and ability, or null if it can't
 export function specialFormFor(name: string, item: string | null | undefined, moves: (string | null)[], ability: string | null): SpecialForm | null {
