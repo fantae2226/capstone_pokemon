@@ -176,12 +176,65 @@ async function fetchMoveLearners(moves: string[]): Promise<Set<string>> {
     if(json.errors) throw new Error(json.errors[0].message);
     return new Set(json.data.pokemon.map((p: any) => String(p.id)));
 }
+const POKEAPI_URL = 'https://pokeapi.co/api/v2';
+
+//------------------------------------------------------------------
+//held item names for the item picker
+//------------------------------------------------------------------
+
+//apparently PokeAPI stopped using item attributes and instead uses item catagories for recent items...
+const ITEM_CATEGORIES = [
+    'held-items',       //leftovers, assault vest, rocky helmet, booster energy...
+    'choice',           //choice band / specs / scarf
+    'bad-held-items',   //flame orb, toxic orb, iron ball...
+    'type-enhancement', //charcoal, mystic water...
+    'plates',
+    'memories',
+    'species-specific', //light ball, thick club, rusted sword...
+    'jewels',
+    'mega-stones',
+];
+
+//primal orbs are plot advancement but also trigger unique forms so they need to be added by hand
+const EXTRA_ITEMS = ['red-orb', 'blue-orb'];
+
+let itemNamesCache: Promise<string[]> | null = null;
+
+//reads one PokeAPI list and turns its enteries into item names
+async function fetchNameList(url: string, suffix = ''): Promise<string[]>{
+    const res = await fetch(url);
+    if(!res.ok) throw new Error(`PokeAPI request failed: ${res.status}`);
+    const data = await res.json();
+    //categories list entries under 'items', berry list is under results
+    const entries: { name: string }[] = data.items ?? data.results ?? [];
+    return entries.map(entry => entry.name + suffix);
+}
+
+//cache every held item: the categories above, every berry, and the primal orbs
+function fetchAllItemNames(): Promise<string[]> {
+    if(!itemNamesCache){
+        itemNamesCache = (async () => {
+            const results = await Promise.allSettled([
+                ...ITEM_CATEGORIES.map(category => fetchNameList(`${POKEAPI_URL}/item-category/${category}`)),
+                fetchNameList(`${POKEAPI_URL}/berry?limit=100`, '-berry'),
+            ]);
+
+            //keep whichever lists loaded, skip failed ones
+            const names: string[] = [...EXTRA_ITEMS];
+            results.forEach(result => {
+                if(result.status === 'fulfilled') names.push(...result.value);
+            });
+            return Array.from(new Set(names)).sort();
+        })().catch(error => { itemNamesCache = null; throw error; });
+    }
+    return itemNamesCache;
+}
+
 
 //------------------------------------------------------------------
 //move / item / ability details for the editor's cards
 //------------------------------------------------------------------
 
-const POKEAPI_URL = 'https://pokeapi.co/api/v2';
 
 //one request per name, ever: the promise is kept so repeat lookups reuse it
 const detailCache = new Map<string, Promise<any>>();
@@ -318,24 +371,11 @@ export default function TeamViewer(){
 
     }, [teamId]);
 
-    //download the name lists immediatly so we don't query the api at every keystroke
+    //download the item names immediatly so we don't query the api at every keystroke
     useEffect(() => {
-        async function loadNameLists(){
-            try {
-                const [passiveRes, activeRes] = await Promise.all([
-                    fetch('https://pokeapi.co/api/v2/item-attribute/holdable-passive'),
-                    fetch('https://pokeapi.co/api/v2/item-attribute/holdable-active')
-                ]);
-                const passiveData = await passiveRes.json();
-                const activeData = await activeRes.json();
-                
-                const itemNames = [...passiveData.items, ...activeData.items].map((i:any) => i.name);
-                setAllItemNames(Array.from(new Set(itemNames)));
-            } catch (error) {
-                console.error('Could not load PokeAPI name lists', error)
-            }
-        }
-        loadNameLists();
+        fetchAllItemNames()
+            .then(setAllItemNames)
+            .catch(error => console.error('Could not load PokeAPI item names', error));
     }, []);
 
     //grab all pokemon data from graphQL query

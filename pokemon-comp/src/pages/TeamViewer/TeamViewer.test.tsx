@@ -59,8 +59,10 @@ const REST: Record<string, unknown> = {
     'pokemon/445': GARCHOMP_RAW,
     'pokemon/garchomp': GARCHOMP_RAW,
     'pokemon-species/445/': { gender_rate: 4 },
-    'item-attribute/holdable-passive': { items: [{ name: 'leftovers' }] },
-    'item-attribute/holdable-active': { items: [{ name: 'choice-scarf' }] },
+    // item picker lists: two categories and the berry list (the other categories 404 and are skipped)
+    'item-category/held-items': { items: [{ name: 'leftovers' }, { name: 'assault-vest' }] },
+    'item-category/choice': { items: [{ name: 'choice-scarf' }] },
+    'berry?limit=100': { results: [{ name: 'sitrus' }] },
     'move/earthquake': {
         name: 'earthquake', power: 100, accuracy: 100, pp: 10, effect_chance: null,
         type: { name: 'ground' }, damage_class: { name: 'physical' },
@@ -298,6 +300,26 @@ describe('TeamViewer - adding and editing', () => {
         // $effect_chance is filled in with the move's real chance
         expect(await screen.findByText('Has a 10% chance to burn.')).toBeInTheDocument();
         expect(await screen.findByText('Raises Speed, locks the holder into one move.')).toBeInTheDocument();
+    });
+
+    it('the item picker lists items from the categories, every berry and the primal orbs', async () => {
+        mockGet.mockResolvedValue({ data: SAVED_TEAM });
+        renderViewer();
+
+        await userEvent.click(await screen.findByText('garchomp'));
+        await userEvent.click(await screen.findByText('Raises Speed, locks the holder into one move.'));
+        const search = screen.getByPlaceholderText('Search Items...');
+
+        await userEvent.type(search, 'assault');
+        expect(await screen.findByText('assault vest')).toBeInTheDocument();   // from held-items (shown with spaces)
+
+        await userEvent.clear(search);
+        await userEvent.type(search, 'sitrus');
+        expect(await screen.findByText('sitrus berry')).toBeInTheDocument();   // berry list + "-berry"
+
+        await userEvent.clear(search);
+        await userEvent.type(search, 'blue');
+        expect(await screen.findByText('blue orb')).toBeInTheDocument();       // added by name
     });
 
     it('ability cards fall back to the newest English flavor text', async () => {
