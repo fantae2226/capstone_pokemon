@@ -8,7 +8,7 @@ import PokemonEditor from "@/components/PokemonEditor/PokemonEditor";
 import Modal from "@/components/Modal/Modal";
 import PokemonBrowser from "@/components/PokemonBrowser/PokemonBrowser";
 import type { PokemonSummary, DetailKind, DetailMaps, MoveInfo, ItemInfo, AbilityInfo, FormInfo } from "@/types/pokemon";
-import { FORM_MERGES } from "@/data/specialForms";
+import { FORM_MERGES, SPECIAL_FORMS } from "@/data/specialForms";
 import './TeamViewer.css';
 import Navbar from "../Dashboard/Navbar";
 import axios from "axios";
@@ -144,13 +144,57 @@ function fetchAllPokemon(): Promise<PokemonSummary[]> {
                 }`});
             const json = res.data;
             if(json.errors) throw new Error(json.errors[0].message);
-            return json.data.pokemon
+            const list: PokemonSummary[] = json.data.pokemon
                 .filter((p: any) => !EXCLUDED_FORMS.some(pattern => p.name.includes(pattern)))
                 .map(toSummary);
+            return mergeForms(list);
 
         })().catch(error => { pokemonTableCache = null; throw error; });
     }
     return pokemonTableCache;
+}
+
+//hides the FORM_MERGES rows and gives their abilities to the form they belong to
+function mergeForms(list: PokemonSummary[]): PokemonSummary[] {
+    const byName = new Map(list.map(p => [p.name, p]));
+
+    for(const [form, target] of Object.entries(FORM_MERGES)){
+        const from = byName.get(form);
+        const to = byName.get(target);
+        if(!from || !to) continue;
+        to.abilities = Array.from(new Set([...to.abilities, ...from.abilities]));
+    }
+
+    return list.filter(p => !(p.name in FORM_MERGES));
+}
+
+//every mega / primal / battle form name with no dupes (zygarde-mega and necrozma-ultra are listed under two bases)
+const BATTLE_FORM_NAMES = Array.from(new Set(Object.values(SPECIAL_FORMS).flat().map(f => f.form)));
+
+let battleFormsCache: Promise<PokemonSummary[]> | null = null;
+
+//stats, types and abilities of every form in SPECIAL_FORMS, for the browser's "Show battle forms" toggle
+function fetchBattleForms(): Promise<PokemonSummary[]> {
+    if(!battleFormsCache){
+        battleFormsCache = (async () => {
+            const res = await axios.post(GRAPHQL_URL, {
+                query: `query ($names: [String!]) {
+                    pokemon(order_by: {id: asc}, where: { name: { _in: $names } }) {
+                        id
+                        name
+                        pokemontypes(order_by: {slot: asc}) { type { name } }
+                        pokemonstats {base_stat stat { name } }
+                        pokemonabilities { ability { name } }
+                    }
+                }`,
+                variables: { names: BATTLE_FORM_NAMES }
+            });
+            const json = res.data;
+            if(json.errors) throw new Error(json.errors[0].message);
+            return json.data.pokemon.map(toSummary);
+        })().catch(error => { battleFormsCache = null; throw error; });
+    }
+    return battleFormsCache;
 }
 
 let moveNamesCache: Promise<string[]> | null = null;
@@ -338,11 +382,12 @@ export default function TeamViewer(){
     const [draft, setDraft] = useState<TeamPokemon | null>(null);
 
     const [pickingSlot, setPickingSlot] = useState<number|null>(null);
-    // const [allPokemonNames, setAllPokemonNames] = useState<string[]>([]);
+    
     const [allItemNames, setAllItemNames] = useState<string[]>([]);
 
     //new modal stuff
     const [allPokemon, setAllPokemon] = useState<PokemonSummary[]>([]);
+    const [battleForms, setBattleForms] = useState<PokemonSummary[]>([]);
     const [allMoveNames, setAllMoveNames] = useState<string[]>([]);
 
     //details shown on the editor's move / item / ability cards
@@ -425,6 +470,13 @@ export default function TeamViewer(){
                 setAllPokemon(list);
             })
             .catch(error => console.error('Could not load pokemon table data', error));
+    }, []);
+
+    //grab the mega / primal / battle forms for the browser's toggle
+    useEffect(() => {
+        fetchBattleForms()
+            .then(setBattleForms)
+            .catch(error => console.error('Could not load battle forms', error));
     }, []);
 
     //grab every learnable move name once, so move search filters locally instead of making constant calls
