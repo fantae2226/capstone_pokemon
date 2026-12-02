@@ -5,6 +5,7 @@ import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 import supabase from "@/lib/supabase";
 import { WORK_ID_KEY, API } from "@/lib/utils";
+import { playSound } from "@/lib/sound";
 import '../LoginSignup/LoginSignup.css';
 
 
@@ -32,8 +33,10 @@ export default function AdminLogin() {
                 refresh_token: res.data.refresh_token
             });
 
+            playSound('select');
             navigate('/admin', { replace: true });
         } catch (err) {
+            playSound('error');
             setError(axios.isAxiosError(err) && err.response
                 ? 'Invalid credentials'
                 : 'Could not reach the server. Try again.');
@@ -97,7 +100,7 @@ export default function AdminLogin() {
                             />
 
                             {error && <p className="login-error" role="alert">{error}</p>}
-                            <button type="submit" className="login-submit-btn pc-btn pc-btn-primary" disabled={submitting}>
+                            <button type="submit" className="login-submit-btn pc-btn pc-btn-primary" data-sound="none" disabled={submitting}>
                                 {submitting ? 'Signing in...' : 'Login'}
                             </button>
                             <Link to="/" className="login-switch-link">Back to regular login</Link>

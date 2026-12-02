@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import supabase from '@/lib/supabase';
 import { validateEmail, validatePassword } from '@/lib/validation';
 import { API } from '@/lib/utils';
+import { playSound } from '@/lib/sound';
 import './LoginSignup.css';
 
 
@@ -35,7 +36,10 @@ export default function LoginSignup() {
 
         setInputError(errors);
 
-        if (errors.email || errors.password || errors.confirmPassword) return;
+        if (errors.email || errors.password || errors.confirmPassword){
+            playSound('error');
+            return;
+        } 
 
         handleSignup();
     }
@@ -51,6 +55,7 @@ export default function LoginSignup() {
 
         if (error) {
             console.error('Error logging in:', error);
+            playSound('error');
             setLoginError(error.message === 'Invalid login credentials'
                     ? 'Wrong email or password. Try again.'
                     : error.message
@@ -59,6 +64,7 @@ export default function LoginSignup() {
         }
 
         console.log('Login successful:', data);
+        playSound('select');
         // navigate('/dashboard');
     }
 
@@ -72,10 +78,12 @@ export default function LoginSignup() {
         const data = await res.json();
         
         if(!res.ok){
+            playSound('error');
             setInputError(prev => ({...prev, email: data.error ?? 'Signup failed. Try again.'}));
             return;
         }
 
+        playSound('select');
         setLoginData({ email: signupData.email, password: ''});
         setSignupMessage('Account created. Log in to continue.');
         setTab('login');
@@ -144,7 +152,7 @@ export default function LoginSignup() {
                                         onChange={(e) => setLoginData({...loginData, password: e.target.value})}
                                     />
                                     {loginError && <p className="login-error" role="alert">{loginError}</p>}
-                                    <button type="submit" className="login-submit-btn pc-btn pc-btn-primary">Login</button>
+                                    <button type="submit"  className="login-submit-btn pc-btn pc-btn-primary" data-sound="none">Login</button>
                                     <Link to="/admin/login" className="login-switch-link">Admin login</Link>
                                 </form>
                             </TabsContent>
@@ -198,7 +206,7 @@ export default function LoginSignup() {
                                     />
                                     {inputError.confirmPassword && <p className="login-error">{inputError.confirmPassword}</p>}
 
-                                    <button type="submit" className="signup-submit-btn pc-btn pc-btn-primary">Sign Up</button>
+                                    <button type="submit" className="signup-submit-btn pc-btn pc-btn-primary" data-sound="none">Sign Up</button>
                                 </form>
                             </TabsContent>
                         </Tabs>

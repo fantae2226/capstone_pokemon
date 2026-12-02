@@ -9,6 +9,7 @@ import Modal from "@/components/Modal/Modal";
 import PokemonBrowser from "@/components/PokemonBrowser/PokemonBrowser";
 import type { PokemonSummary, DetailKind, DetailMaps, MoveInfo, ItemInfo, AbilityInfo, FormInfo } from "@/types/pokemon";
 import { FORM_MERGES, SPECIAL_FORMS, COSMETIC_FORMS, baseOfForm } from "@/data/specialForms";
+import { playSound } from "@/lib/sound";
 import './TeamViewer.css';
 import Navbar from "../Dashboard/Navbar";
 import axios from "axios";
@@ -588,9 +589,11 @@ export default function TeamViewer(){
             );
             await axios.put(`${API}/teams/${teamId}`, {name: teamName, pokemon}, {headers: await authHeader()});
             setStatus('Saved');
+            playSound('save');
         } catch (error) {
             console.error('Could not save team', error);
             setStatus('Save Failed');
+            playSound('error');
         } finally {
             setSaving(false);
         }
@@ -624,7 +627,7 @@ export default function TeamViewer(){
                         </label>
                         <div className="team_viewer_actions">
                             {status && <span className="team_viewer_status">{status}</span>}
-                            <button className="save_btn pc-btn pc-btn-primary" onClick={handleSave} disabled={saving}>
+                            <button className="save_btn pc-btn pc-btn-primary" data-sound="none" onClick={handleSave} disabled={saving}>
                                 {saving ? 'Saving...' : 'Save Team'}
                             </button>
                         </div>

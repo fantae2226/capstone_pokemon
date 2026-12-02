@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from "react";
 import axios from "axios";
 import type { PokemonTeam } from "@/types/pokemon";
 import { rowToTeam, authHeader, API } from "@/lib/utils";
+import { playSound } from "@/lib/sound";
 import './ImportTeamForm.css';
 
 
@@ -23,7 +24,9 @@ export default function ImportTeamForm({ onImported }: ImportTeamFormProps){
             const res = await axios.post(`${API}/teams/import`, {code: importCode}, {headers: await authHeader()});
             onImported(rowToTeam(res.data));
             setImportCode('');
+            playSound('select');
         } catch (error){
+            playSound('error');
             setImportError(axios.isAxiosError(error) && error.response?.data?.error
             ? error.response.data.error
             : 'Could not import team');
@@ -44,7 +47,7 @@ export default function ImportTeamForm({ onImported }: ImportTeamFormProps){
                     inputMode="numeric"
                     maxLength={14}
                 />
-                <button type="submit" className="pc-btn">Import</button>
+                <button type="submit" className="pc-btn" data-sound="none">Import</button>
             </div>
             {importError && <span className="import_error" role="alert">{importError}</span>}
         </form>
