@@ -8,6 +8,9 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
+//our Express backend: Render's URL from VITE_API_URL when deployed, the local server otherwise
+export const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+
 //token header for the normal logged in routes (moved from BrowseTeams and TeamViewer)
 export async function authHeader(){
   const {data: {session}} = await supabase.auth.getSession();

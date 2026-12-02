@@ -12,10 +12,9 @@ import { FORM_MERGES, SPECIAL_FORMS, COSMETIC_FORMS, baseOfForm } from "@/data/s
 import './TeamViewer.css';
 import Navbar from "../Dashboard/Navbar";
 import axios from "axios";
-import { findStat, authHeader } from "@/lib/utils";
+import { findStat, authHeader, API } from "@/lib/utils";
 
 const TEAM_SIZE = 6;
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 function withSprite(p: TeamPokemon) : TeamPokemon{
     const s = p.sprites;

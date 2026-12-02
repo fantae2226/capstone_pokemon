@@ -2,9 +2,8 @@ import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { adminHeaders } from "@/lib/utils";
+import { adminHeaders, API } from "@/lib/utils";
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 export function ProtectedRoute(){
     const { session, loading } = useAuth();

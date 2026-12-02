@@ -4,10 +4,9 @@ import { useState, type SubmitEvent } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 import supabase from "@/lib/supabase";
-import { WORK_ID_KEY } from "@/lib/utils";
+import { WORK_ID_KEY, API } from "@/lib/utils";
 import '../LoginSignup/LoginSignup.css';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 export default function AdminLogin() {
     const [form, setForm] = useState({ email: '', password: '', workId: ''});

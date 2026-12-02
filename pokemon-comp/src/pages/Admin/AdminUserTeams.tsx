@@ -3,13 +3,12 @@ import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import PokeTeamContainer from "@/components/PokeTeamContainer/PokeTeamContainer";
-import { adminHeaders, rowToTeam } from "@/lib/utils";
+import { adminHeaders, rowToTeam, API } from "@/lib/utils";
 import type { PokemonTeam } from "@/types/pokemon";
 import Navbar from "../Dashboard/Navbar";
 import "../BrowseTeams/BrowseTeams.css";
 import "./AdminUsers.css";
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 //the user part of GET /admin/users/:id/teams
 interface AdminProfile {

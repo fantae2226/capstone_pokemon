@@ -9,8 +9,7 @@ import Navbar from '../Dashboard/Navbar';
 
 import './UserSettings.css'
 import { validateEmail, validatePassword } from '@/lib/validation';
-
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+import { API } from '@/lib/utils';
 
 export default function UserSettings(){
     const navigate = useNavigate();

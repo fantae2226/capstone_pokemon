@@ -7,12 +7,11 @@ import MostUsedCarousel from '@/components/MostUsedCarousel/MostUsedCarousel';
 import RecentTeamRow from '@/components/RecentTeamRow/RecentTeamRow';
 import ImportTeamForm from '@/components/ImportTeamForm/ImportTeamForm';
 import type { UsageCard, PokemonTeam } from '@/types/pokemon';
-import { findStat, authHeader, rowToTeam } from '@/lib/utils';
+import { findStat, authHeader, rowToTeam, API } from '@/lib/utils';
 import pokeball from '@/assets/Pokeball.png';
 import Navbar from './Navbar';
 import './Dashboard.css';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 //one entry from GET /stats/most-used
 interface UsageEntry {

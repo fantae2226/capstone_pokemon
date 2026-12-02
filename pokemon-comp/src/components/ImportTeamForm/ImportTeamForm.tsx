@@ -1,10 +1,9 @@
 import { useState, type SubmitEvent } from "react";
 import axios from "axios";
 import type { PokemonTeam } from "@/types/pokemon";
-import { rowToTeam, authHeader } from "@/lib/utils";
+import { rowToTeam, authHeader, API } from "@/lib/utils";
 import './ImportTeamForm.css';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 interface ImportTeamFormProps {
     onImported: (team: PokemonTeam) => void; //gets the new copy once the import works

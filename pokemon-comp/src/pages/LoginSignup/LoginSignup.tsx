@@ -5,10 +5,9 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import supabase from '@/lib/supabase';
 import { validateEmail, validatePassword } from '@/lib/validation';
-
+import { API } from '@/lib/utils';
 import './LoginSignup.css';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 export default function LoginSignup() {
     const [loginData, setLoginData] = useState({ email: '', password: '' });

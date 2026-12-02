@@ -4,14 +4,13 @@ import axios from "axios"
 import PokeTeamContainer from "@/components/PokeTeamContainer/PokeTeamContainer"
 import ImportTeamForm from "@/components/ImportTeamForm/ImportTeamForm"
 import type { PokemonTeam } from "@/types/pokemon"
-import { rowToTeam, authHeader } from "@/lib/utils"
+import { rowToTeam, authHeader, API } from "@/lib/utils"
 import Navbar from "../Dashboard/Navbar";
 import "./BrowseTeams.css";
 
 
 
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 
 //page that holds all of a users teams
