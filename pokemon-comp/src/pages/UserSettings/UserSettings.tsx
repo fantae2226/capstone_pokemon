@@ -196,7 +196,7 @@ export default function UserSettings(){
                                     <h1 className='settings_heading'>Account Information</h1>
                                 </div>
                                 <button
-                                    className='edit_account_info_btn'
+                                    className='edit_account_info_btn' data-sound={isEditing ? 'back' : undefined}
                                     onClick={() => {
                                         if(isEditing) setForm(savedForm);
                                         setIsEditing(!isEditing);}}
@@ -253,7 +253,7 @@ export default function UserSettings(){
                                     </div>
                                     <button
                                         type="button"
-                                        className='security_toggle_btn'
+                                        className='security_toggle_btn' data-sound={showSecurity ? 'back' : undefined}
                                         onClick={() => {
                                             setShowSecurity(!showSecurity);
                                             setSecError(null);

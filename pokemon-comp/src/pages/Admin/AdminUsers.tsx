@@ -96,7 +96,7 @@ export default function AdminUsers(){
                             </thead>
                             <tbody>
                                 {shownUsers.map(u => (
-                                    <tr key={u.id} onClick={() => navigate(`/admin/users/${u.id}`)}>
+                                    <tr key={u.id} data-sound="select" onClick={() => navigate(`/admin/users/${u.id}`)}>
                                         <td className="admin_username">{u.username}</td>
                                         <td>{u.email}</td>
                                         <td>{u.member_since ? new Date(u.member_since).toLocaleDateString() : '—'}</td>
@@ -107,7 +107,7 @@ export default function AdminUsers(){
                                             ) : confirmingId === u.id ? (
                                                 <span className="admin_confirm">
                                                     <span>Delete {u.username}?</span>
-                                                    <button className="keep_btn" onClick={() => setConfirmingId(null)}>Keep</button>
+                                                    <button className="keep_btn" data-sound="back" onClick={() => setConfirmingId(null)}>Keep</button>
                                                     <button className="confirm_delete_btn" onClick={() => deleteUser(u.id)}>Delete user</button>
                                                 </span>
                                             ) : (

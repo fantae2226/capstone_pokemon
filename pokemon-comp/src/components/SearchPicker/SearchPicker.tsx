@@ -39,7 +39,7 @@ export default function SearchPicker({options, placeholder = 'Search...', onPick
                 placeholder={placeholder}
                 autoFocus
             />
-            {onCancel && <button onClick={onCancel}>Cancel</button>}
+            {onCancel && <button data-sound="back" onClick={onCancel}>Cancel</button>}
             <ul>
                 {matches.map(name => (
                     <li key={name}>

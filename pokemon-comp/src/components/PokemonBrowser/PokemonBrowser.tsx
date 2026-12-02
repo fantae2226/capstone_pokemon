@@ -218,7 +218,7 @@ export default function PokemonBrowser( { pokemon, battleForms = [],moveNames ,f
         <div className="pokemon_browser pc-cut">
             <div className="browser_header">
                 <h2 className="browser_title pc-pixel">CHOOSE POKÉMON</h2>
-                <button className="pc-btn browser_cancel" onClick={onCancel}>Cancel</button>
+                <button className="pc-btn browser_cancel" data-sound="back" onClick={onCancel}>Cancel</button>
             </div>
 
             <div className="browser_toolbar">
@@ -231,6 +231,7 @@ export default function PokemonBrowser( { pokemon, battleForms = [],moveNames ,f
                 />
                 <button
                     className="browser_filter_btn"
+                    data-sound={showFilterModal ? 'back' : undefined}
                     onClick={showFilterModal ? () => setShowFilterModal(false) : openFilterModal}
                     disabled={loadingMoves}
                     aria-expanded={showFilterModal}
@@ -388,7 +389,7 @@ export default function PokemonBrowser( { pokemon, battleForms = [],moveNames ,f
                         )}
 
                         <div className="filter_actions">
-                            <button className="pc-btn" onClick={() => setShowFilterModal(false)}>Cancel</button>
+                            <button className="pc-btn" data-sound="back" onClick={() => setShowFilterModal(false)}>Cancel</button>
                             <button className="pc-btn pc-btn-primary" onClick={applyDraft}>Apply</button>
                         </div>
 
@@ -400,10 +401,10 @@ export default function PokemonBrowser( { pokemon, battleForms = [],moveNames ,f
                     <thead>
                         <tr>
                             <th></th>
-                            <th className={sort?.key === 'name' ? 'th_sorted' : ''} onClick={() => clickSort('name')}>Name {arrow('name')}</th>
+                            <th className={sort?.key === 'name' ? 'th_sorted' : ''} data-sound="select" onClick={() => clickSort('name')}>Name {arrow('name')}</th>
                             <th>Types</th>
                             {STAT_KEYS.map(k => (
-                                <th key={k} className={sort?.key === k ? 'th_sorted th_stat' : 'th_stat'} onClick={() => clickSort(k)}>
+                                <th key={k} className={sort?.key === k ? 'th_sorted th_stat' : 'th_stat'} data-sound="select" onClick={() => clickSort(k)}>
                                     {k.toUpperCase()}
                                     {arrow(k)}
                                 </th>
@@ -412,7 +413,7 @@ export default function PokemonBrowser( { pokemon, battleForms = [],moveNames ,f
                     </thead>
                     <tbody>
                         {rows.map(p => (
-                            <tr key={p.id} onClick={() => onPick(p.name)}>
+                            <tr key={p.id} data-sound="select" onClick={() => onPick(p.name)}>
                                 <td className="row_sprite_cell">
                                     <span className="row_sprite">
                                         <img 

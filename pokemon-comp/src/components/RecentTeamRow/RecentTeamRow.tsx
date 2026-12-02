@@ -12,7 +12,7 @@ export default function RecentTeamRow({ team, onOpen }: RecentTeamRowProps){
     const filled = team.pokemon.filter(Boolean).length;
 
     return (
-        <article className="recent_row pc-cut" onClick={() => onOpen(team.id)}>
+        <article className="recent_row pc-cut" data-sound="select" onClick={() => onOpen(team.id)}>
             <div className="recent_row_name pc-paper">
                 <span className="recent_row_title">{team.title}</span>
                 <span className="recent_row_meta">

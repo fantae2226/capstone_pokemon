@@ -607,7 +607,7 @@ export default function TeamViewer(){
             <div className="relative">
                 <Navbar />
                 <main className="team_viewer">
-                    <button className="team_viewer_back" onClick={() => navigate('/browse-teams')}>
+                    <button className="team_viewer_back" data-sound="back" onClick={() => navigate('/browse-teams')}>
                         ← Your teams
                     </button>
 
@@ -635,7 +635,7 @@ export default function TeamViewer(){
                             <div
                                 key={i}
                                 className={`team_slot pc-cut ${p ? 'team_slot_filled pc-paper' : 'team_slot_empty'} ${selected === i ? 'team_slot_selected' : ''}`}
-
+                                data-sound={p ? 'select' : undefined}
                                 // temporary guard, will be lifted later to lead to pokemon customizer
                                 onClick={() => p && openEditor(i, p)}
                             >
@@ -684,7 +684,7 @@ export default function TeamViewer(){
                                 loadDetails={loadDetails}
                             />
                             <div className="editor_actions">
-                                <button className="pc-btn" onClick={closeEditor}>Cancel</button>
+                                <button className="pc-btn" data-sound="back" onClick={closeEditor}>Cancel</button>
                                 <button className="pc-btn pc-btn-primary" onClick={saveEditor}>Save</button>
                             </div>
                         </Modal>

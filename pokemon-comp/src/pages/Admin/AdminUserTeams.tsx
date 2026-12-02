@@ -60,7 +60,7 @@ export default function AdminUserTeams(){
             <div className="relative">
                 <Navbar />
                 <main className="browse_teams">
-                    <button className="admin_back pc-btn" onClick={() => navigate('/admin')}>
+                    <button className="admin_back pc-btn" data-sound="back" onClick={() => navigate('/admin')}>
                         ← All users
                     </button>
 

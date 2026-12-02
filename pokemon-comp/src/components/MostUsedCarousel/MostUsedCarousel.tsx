@@ -56,6 +56,7 @@ function CarouselCard({ card, position, onSelect }: CarouselCardProps){
         <article
             className={`usage_card pc-cut ${position}`}
             aria-hidden={position !== 'is_center'}
+            data-sound="select"
             onClick={onSelect}
         >
             <div className="usage_card_top">

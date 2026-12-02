@@ -24,6 +24,7 @@ export default function Navbar(){
                     Poke-Comp
                 </div>
                 <div className="menu_hamburger"
+                    data-sound={menuOpen ? 'back' : 'select'}
                     onClick={() => setMenuOpen(!menuOpen)}
                 >
                     <span></span>

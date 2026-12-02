@@ -57,7 +57,7 @@ export default function PokeTeamContainer({id, title, last_modified, pokemon = [
                 <div className="team_container_confirm">
                     <span>Delete {title}? This can't be undone.</span>
                     <span className="team_container_confirm_btns">
-                        <button className="keep_btn" onClick={() => setConfirming(false)}>Keep</button>
+                        <button className="keep_btn" data-sound="back" onClick={() => setConfirming(false)}>Keep</button>
                         <button className="confirm_delete_btn" onClick={() => onDelete(id)}>Delete team</button>
                     </span>
                 </div>
@@ -69,7 +69,7 @@ export default function PokeTeamContainer({id, title, last_modified, pokemon = [
                     </span>
                     <span className="team_container_confirm_btns">
                         <button className="edit_btn" onClick={() => navigator.clipboard.writeText(shareCode)}>Copy</button>
-                        <button className="keep_btn" onClick={() => setShareCode(null)}>Done</button>
+                        <button className="keep_btn" data-sound="back" onClick={() => setShareCode(null)}>Done</button>
                     </span>
                 </div>
             ) : (
