@@ -13,7 +13,7 @@ const { mockGet, mockPost, auth } = vi.hoisted(() => ({
     mockGet: vi.fn(),
     mockPost: vi.fn(),
     // what useAuth() returns; each test sets it to signed in, signed out or loading
-    auth: { session: null as { access_token: string } | null, loading: false },
+    auth: { session: null as { access_token: string } | null, loading: false, username: null as string | null },
 }));
 
 vi.mock('axios', () => ({
@@ -115,9 +115,8 @@ function mockPokeApi(skipIds: number[] = []) {
     }));
 }
 
-function signedIn() { auth.session = { access_token: 'test-token' }; auth.loading = false; }
-function signedOut() { auth.session = null; auth.loading = false; }
-
+function signedIn() { auth.session = { access_token: 'test-token' }; auth.loading = false; auth.username = 'TestUser1'; }
+function signedOut() { auth.session = null; auth.loading = false; auth.username = null; }
 // the dashboard sends people to /, /team-viewer/:id and more, so each gets a stand-in page
 function renderDashboard() {
     return render(

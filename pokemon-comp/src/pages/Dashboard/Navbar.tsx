@@ -13,7 +13,7 @@ export default function Navbar(){
     const navigate = useNavigate();
     const { pathname } = useLocation();
     const isAdmin = sessionStorage.getItem(WORK_ID_KEY) !== null;
-    const { session } = useAuth();
+    const { session, username } = useAuth();
 
 
     return (
@@ -66,7 +66,7 @@ export default function Navbar(){
                         >
                             <div className="user_wrapper">
                                 <img className='user_profile' src={User}/>
-                                <div className="username">TestUser1</div>
+                                <div className="username">{username ?? '...'}</div>
                             </div>
                         </button>
                     ) : (

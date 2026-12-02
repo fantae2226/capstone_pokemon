@@ -13,7 +13,7 @@ import { API } from '@/lib/utils';
 
 export default function UserSettings(){
     const navigate = useNavigate();
-    const { user, session } = useAuth();
+    const { user, session, setUsername } = useAuth();
     const userId = user?.id;
     const userEmail = user?.email;
 
@@ -97,6 +97,7 @@ export default function UserSettings(){
 
             setForm({ ...form, username: data.username });
             setSavedForm({ ...savedForm, username: data.username });
+            setUsername(data.username);
             setIsEditing(false)
             setMessage('Username updated.');
         } catch (err) {

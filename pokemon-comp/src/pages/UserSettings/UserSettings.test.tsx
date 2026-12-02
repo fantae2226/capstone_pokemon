@@ -4,11 +4,11 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
 import UserSettings from './UserSettings';
 
-const { mockPatch, mockSignOut } = vi.hoisted(() => ({
+const { mockPatch, mockSignOut, mockSetUsername } = vi.hoisted(() => ({
     mockPatch: vi.fn(),
     mockSignOut: vi.fn(),
+    mockSetUsername: vi.fn(),
 }));
-
 // backend calls; isAxiosError lets the page read the server's error message
 vi.mock('axios', () => ({
     default: {
@@ -50,6 +50,7 @@ vi.mock('@/context/AuthContext', () => ({
     useAuth: () => ({
         user: { id: 'user-1', email: 'ash@example.com' },
         session: { access_token: 'test-token' },
+        setUsername: mockSetUsername,
     }),
 }));
 
@@ -190,6 +191,8 @@ describe('UserSettings - saving the username', () => {
             { headers: { Authorization: 'Bearer test-token' } }
         );
         expect((screen.getByLabelText('Username') as HTMLInputElement).readOnly).toBe(true);
+        // the navbar's name is updated through the auth context
+        expect(mockSetUsername).toHaveBeenCalledWith('misty');
     });
 
     it("shows the backend's error message when saving fails", async () => {
