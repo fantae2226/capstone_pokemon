@@ -245,7 +245,7 @@ export default function PokemonBrowser( { pokemon, battleForms = [],moveNames ,f
                 >
                     {showForms ? 'Hide Battle Forms' : 'Show Battle Forms'}
                 </button>
-                <span className="browser_count pc-mono">{rows.length} of {pokemon.length}</span>
+                <span className="browser_count pc-mono">{rows.length} of {source.length}</span>
             </div>
 
             <div className="filter_chips">

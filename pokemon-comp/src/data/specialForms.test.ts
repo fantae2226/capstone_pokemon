@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { SPECIAL_FORMS, FORM_MERGES, COSMETIC_FORMS, specialFormFor, formLabel } from './specialForms';
+import { SPECIAL_FORMS, FORM_MERGES, COSMETIC_FORMS, specialFormFor, formLabel, baseOfForm } from './specialForms';
 
 const NO_MOVES = [null, null, null, null];
 
@@ -86,6 +86,31 @@ describe('specialFormFor', () => {
         expect(specialFormFor('darmanitan-galar-standard', null, NO_MOVES, 'gorilla-tactics')).toBeNull();
         expect(specialFormFor('meloetta-aria', null, ['relic-song', null, null, null], 'serene-grace')?.form).toBe('meloetta-pirouette');
         expect(specialFormFor('necrozma-dawn', 'ultranecrozium-z', NO_MOVES, 'prism-armor')?.form).toBe('necrozma-ultra');
+    });
+
+    it('Greninja: Mega with Greninjite (even with Battle Bond), Ash with Battle Bond alone', () => {
+        expect(specialFormFor('greninja', 'greninjite', NO_MOVES, 'protean')?.form).toBe('greninja-mega');
+        expect(specialFormFor('greninja', 'greninjite', NO_MOVES, 'battle-bond')?.form).toBe('greninja-mega');
+        expect(specialFormFor('greninja', 'life-orb', NO_MOVES, 'battle-bond')?.form).toBe('greninja-ash');
+        expect(specialFormFor('greninja', 'life-orb', NO_MOVES, 'protean')).toBeNull();
+    });
+
+    it('Minior turns Core with Shields Down', () => {
+        expect(specialFormFor('minior-red-meteor', null, NO_MOVES, 'shields-down')?.form).toBe('minior-red');
+    });
+});
+
+describe('baseOfForm', () => {
+    it('finds the base a form comes from, the first one listed when two share it', () => {
+        expect(baseOfForm('charizard-mega-y')).toBe('charizard');
+        expect(baseOfForm('greninja-ash')).toBe('greninja');
+        expect(baseOfForm('zygarde-mega')).toBe('zygarde-50');
+        expect(baseOfForm('necrozma-ultra')).toBe('necrozma-dusk');
+    });
+
+    it('is null for anything that isn\'t a form', () => {
+        expect(baseOfForm('garchomp')).toBeNull();
+        expect(baseOfForm('charizard')).toBeNull();
     });
 });
 

@@ -27,12 +27,13 @@ const POKEMON: PokemonSummary[] = [
 
 const MOVE_NAMES = ['earthquake', 'surf', 'swift'];
 
-function renderBrowser(fetchMoveLearners = vi.fn().mockResolvedValue(new Set(['445']))) {
+function renderBrowser(fetchMoveLearners = vi.fn().mockResolvedValue(new Set(['445'])), battleForms?: PokemonSummary[]) {
     const onPick = vi.fn();
     const onCancel = vi.fn();
     const utils = render(
         <PokemonBrowser
             pokemon={POKEMON}
+            battleForms={battleForms}
             moveNames={MOVE_NAMES}
             fetchMoveLearners={fetchMoveLearners}
             onPick={onPick}
@@ -239,5 +240,58 @@ describe('PokemonBrowser - filter panel', () => {
 
         expect(rowNames(container)).toEqual(['garchomp', 'pelipper', 'iron valiant', 'barraskewda']);
         expect(screen.queryByRole('button', { name: 'Reset Filters' })).toBeNull();
+    });
+});
+
+// ---------- battle forms toggle ----------
+
+const FORMS: PokemonSummary[] = [
+    mon('10058', 'garchomp-mega', ['dragon', 'ground'], 92, ['sand-force']),
+    mon('10034', 'charizard-mega-x', ['fire', 'dragon'], 100, ['tough-claws']),
+];
+
+describe('PokemonBrowser - battle forms', () => {
+    it('the toggle is disabled until the forms have loaded', () => {
+        renderBrowser();
+
+        expect(screen.getByRole('button', { name: 'Show Battle Forms' })).toBeDisabled();
+    });
+
+    it('adds the forms to the table and the count, and hides them again', async () => {
+        const { container } = renderBrowser(undefined, FORMS);
+        expect(container.querySelector('.browser_count')).toHaveTextContent('4 of 4');
+
+        await userEvent.click(screen.getByRole('button', { name: 'Show Battle Forms' }));
+
+        expect(rowNames(container)).toEqual(['garchomp', 'pelipper', 'iron valiant', 'barraskewda', 'garchomp mega', 'charizard mega x']);
+        expect(container.querySelector('.browser_count')).toHaveTextContent('6 of 6');
+        expect(screen.getByRole('button', { name: 'Hide Battle Forms' })).toHaveAttribute('aria-pressed', 'true');
+
+        await userEvent.click(screen.getByRole('button', { name: 'Hide Battle Forms' }));
+
+        expect(rowNames(container)).toHaveLength(4);
+    });
+
+    it('a form passes the move filter when its base learns the moves', async () => {
+        // only garchomp (445) learns earthquake; garchomp-mega has no learnset of its own
+        const { container } = renderBrowser(vi.fn().mockResolvedValue(new Set(['445'])), FORMS);
+        await userEvent.click(screen.getByRole('button', { name: 'Show Battle Forms' }));
+        await openFilters();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Moves' }));
+        await userEvent.type(screen.getByPlaceholderText('Search for a move...'), 'earth');
+        await userEvent.click(screen.getByRole('button', { name: 'earthquake' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
+
+        await waitFor(() => expect(rowNames(container)).toEqual(['garchomp', 'garchomp mega']));
+    });
+
+    it('clicking a form row calls onPick with the form\'s name', async () => {
+        const { onPick } = renderBrowser(undefined, FORMS);
+        await userEvent.click(screen.getByRole('button', { name: 'Show Battle Forms' }));
+
+        await userEvent.click(screen.getByText('charizard mega x'));
+
+        expect(onPick).toHaveBeenCalledWith('charizard-mega-x');
     });
 });

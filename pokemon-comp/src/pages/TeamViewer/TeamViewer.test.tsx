@@ -73,6 +73,25 @@ const REST: Record<string, unknown> = {
     'pokemon/zygarde-50-power-construct': {
         abilities: [{ ability: { name: 'power-construct' }, is_hidden: false }],
     },
+    // picking a form or remapping an old row loads the base by name
+    'pokemon/zygarde-50': {
+        ...GARCHOMP_RAW,
+        id: 718,
+        name: 'zygarde-50',
+        species: { url: 'https://pokeapi.co/api/v2/pokemon-species/718/' },
+        abilities: [{ ability: { name: 'aura-break' }, is_hidden: false }],
+    },
+    // an old saved row of a form that's now hidden (fake ids for the tests)
+    'pokemon/90001': { name: 'zygarde-50-power-construct', abilities: [{ ability: { name: 'power-construct' }, is_hidden: false }] },
+    'pokemon/90002': { name: 'minior-orange-meteor', abilities: [{ ability: { name: 'shields-down' }, is_hidden: false }] },
+    'pokemon/minior-red-meteor': {
+        ...GARCHOMP_RAW,
+        id: 774,
+        name: 'minior-red-meteor',
+        species: { url: 'https://pokeapi.co/api/v2/pokemon-species/774/' },
+        abilities: [{ ability: { name: 'shields-down' }, is_hidden: false }],
+    },
+    'pokemon-species/774/': { gender_rate: -1 },
     // item picker lists: two categories and the berry list (the other categories 404 and are skipped)
     'item-category/held-items': { items: [{ name: 'leftovers' }, { name: 'assault-vest' }] },
     'item-category/choice': { items: [{ name: 'choice-scarf' }] },
@@ -116,17 +135,34 @@ function mockFetch() {
     });
 }
 
+// one Pokemon the way the GraphQL table query returns it
+function gqlMon(id: number, name: string, abilities: string[]) {
+    return {
+        id,
+        name,
+        pokemontypes: [{ type: { name: 'dragon' } }, { type: { name: 'ground' } }],
+        pokemonstats: [{ base_stat: 102, stat: { name: 'speed' } }],
+        pokemonabilities: abilities.map(a => ({ ability: { name: a } })),
+    };
+}
+
 // GraphQL (axios.post): the Pokemon table, the move name list, and move learners
 function mockGraphQL() {
     mockPost.mockImplementation(async (_url: string, body: { query: string }) => {
         if (body.query.includes('pokemonforms')) {
-            return { data: { data: { pokemon: [{
-                id: 445,
-                name: 'garchomp',
-                pokemontypes: [{ type: { name: 'dragon' } }, { type: { name: 'ground' } }],
-                pokemonstats: [{ base_stat: 102, stat: { name: 'speed' } }],
-                pokemonabilities: [{ ability: { name: 'rough-skin' } }],
-            }] } } };
+            return { data: { data: { pokemon: [
+                gqlMon(445, 'garchomp', ['rough-skin']),
+                gqlMon(718, 'zygarde-50', ['aura-break']),
+                gqlMon(774, 'minior-red-meteor', ['shields-down']),
+                // these three should never show in the browser
+                gqlMon(10118, 'zygarde-50-power-construct', ['power-construct']),   //merged into zygarde-50
+                gqlMon(10130, 'minior-orange-meteor', ['shields-down']),            //cosmetic
+                gqlMon(10136, 'minior-red', ['shields-down']),                      //battle form
+            ] } } };
+        }
+        // the battle forms query asks for names _in a list
+        if (body.query.includes('_in')) {
+            return { data: { data: { pokemon: [gqlMon(10058, 'garchomp-mega', ['sand-force'])] } } };
         }
         if (body.query.includes('pokemonmoves')) {
             return { data: { data: { move: [{ name: 'earthquake' }, { name: 'fire-fang' }] } } };
@@ -369,5 +405,82 @@ describe('TeamViewer - adding and editing', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
         expect(document.querySelector('.modal-overlay')).toBeNull();
+    });
+});
+
+
+// ---------- battle forms and hidden forms ----------
+
+// the Pokemon sent in the last Save Team PUT
+function lastSavedPokemon() {
+    const body = mockPut.mock.calls[mockPut.mock.calls.length - 1][1];
+    return body.pokemon;
+}
+
+describe('TeamViewer - forms', () => {
+    it('the browser hides merged, cosmetic and battle form rows', async () => {
+        renderViewer();
+        await userEvent.click(screen.getAllByRole('button', { name: 'Add' })[0]);
+        await screen.findByText('garchomp');
+
+        const names = Array.from(document.querySelectorAll('.row_name')).map(el => el.textContent);
+        expect(names).toEqual(['garchomp', 'zygarde 50', 'minior red meteor']);
+    });
+
+    it('a merged form\'s ability is added to its target for the ability filter', async () => {
+        renderViewer();
+        await userEvent.click(screen.getAllByRole('button', { name: 'Add' })[0]);
+        await screen.findByText('garchomp');
+
+        await userEvent.click(screen.getByRole('button', { name: 'Add Filter' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Ability' }));
+        await userEvent.type(screen.getByPlaceholderText('Search for an ability...'), 'power');
+        await userEvent.click(screen.getByRole('button', { name: 'power construct' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
+
+        const names = Array.from(document.querySelectorAll('.row_name')).map(el => el.textContent);
+        expect(names).toEqual(['zygarde 50']);
+    });
+
+    it('picking a form adds its base Pokemon holding the item the form needs', async () => {
+        renderViewer();
+        await userEvent.click(screen.getAllByRole('button', { name: 'Add' })[0]);
+        await userEvent.click(await screen.findByRole('button', { name: 'Show Battle Forms' }));
+
+        await userEvent.click(await screen.findByText('garchomp mega'));
+        await screen.findByText('Lv.50');
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Save Team' }));
+
+        await screen.findByText('Saved');
+        expect(lastSavedPokemon()[0]).toMatchObject({ species_id: 445, item: 'garchompite' });
+    });
+
+    it('an old saved merged form opens as its target with the merged ability selected', async () => {
+        mockGet.mockResolvedValue({ data: {
+            name: 'Old Team',
+            team_pokemon: [{ ...SAVED_TEAM.team_pokemon[0], species_id: 90001, item: null, ability: null }],
+        } });
+        renderViewer();
+
+        expect(await screen.findByText('zygarde 50')).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'Save Team' }));
+
+        await screen.findByText('Saved');
+        expect(lastSavedPokemon()[0]).toMatchObject({ species_id: 718, ability: 'power-construct' });
+    });
+
+    it('an old saved cosmetic form opens as its target', async () => {
+        mockGet.mockResolvedValue({ data: {
+            name: 'Old Team',
+            team_pokemon: [{ ...SAVED_TEAM.team_pokemon[0], species_id: 90002, item: null, ability: null }],
+        } });
+        renderViewer();
+
+        expect(await screen.findByText('minior red meteor')).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'Save Team' }));
+
+        await screen.findByText('Saved');
+        expect(lastSavedPokemon()[0]).toMatchObject({ species_id: 774, ability: 'shields-down' });
     });
 });
