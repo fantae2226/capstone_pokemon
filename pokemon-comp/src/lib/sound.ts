@@ -25,6 +25,13 @@ export function setMuted(value: boolean){
     localStorage.setItem(MUTE_KEY, String(value));
 }
 
+//flips mute and returns the new value. turning sound back on plays a click so you know it worked
+export function toggleMuted(){
+    setMuted(!muted);
+    if (!muted) playSound('select');
+    return muted;
+}
+
 export function playSound(name: SoundName) {
     if(muted) return;
     const audio = sounds[name];

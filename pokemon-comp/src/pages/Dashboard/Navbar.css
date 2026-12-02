@@ -64,6 +64,13 @@
     border-bottom-color: var(--pc-red-text);
 }
 
+.nav_link button.sound_toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;   /* keeps the icon centred in the full-width mobile menu */
+    padding: 8px;
+}
+
 .user_wrapper{
     display: flex;
     align-items: center;

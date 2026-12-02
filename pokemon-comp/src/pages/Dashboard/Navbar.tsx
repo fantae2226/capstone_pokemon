@@ -3,6 +3,8 @@ import Pokeball from '@/assets/Pokeball.png'
 import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom';
 import { WORK_ID_KEY } from '@/lib/utils';
+import { Volume2, VolumeX } from 'lucide-react';
+import { isMuted, toggleMuted } from '@/lib/sound';
 import { useAuth } from '@/context/AuthContext';
 import './Navbar.css'
 
@@ -10,6 +12,7 @@ import './Navbar.css'
 
 export default function Navbar(){
     const [menuOpen, setMenuOpen] = useState(false);
+    const [soundOff, setSoundOff] = useState(isMuted);
     const navigate = useNavigate();
     const { pathname } = useLocation();
     const isAdmin = sessionStorage.getItem(WORK_ID_KEY) !== null;
@@ -59,6 +62,16 @@ export default function Navbar(){
                         </button>
                     </div>
                 )}
+                <div className='nav_link'>
+                    <button className='sound_toggle'
+                        data-sound="none"
+                        aria-label={soundOff ? 'Turn sound on' : 'Turn sound off'}
+                        aria-pressed={soundOff}
+                        onClick={() => setSoundOff(toggleMuted())}
+                    >
+                        {soundOff ? <VolumeX size={22} /> : <Volume2 size={22} />}
+                    </button>
+                </div>
                 <div className='nav_link'>
                     {session ? (
                         <button className='user' 
