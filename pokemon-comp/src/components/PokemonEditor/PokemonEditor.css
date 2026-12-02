@@ -248,6 +248,7 @@
     color: var(--pc-text-muted);
     background: var(--pc-panel-2);
     border-radius: 0;
+    cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
     clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
 }
