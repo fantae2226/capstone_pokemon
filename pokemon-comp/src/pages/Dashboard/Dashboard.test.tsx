@@ -6,6 +6,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import Dashboard from './Dashboard';
 import Navbar from './Navbar';
 import { WORK_ID_KEY } from '@/lib/utils';
+import { MUTE_KEY, setMuted } from '@/lib/sound';
 
 // ---------- mocks ----------
 
@@ -152,6 +153,7 @@ function rowTitles() {
 beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     sessionStorage.clear();
+    setMuted(false); // sound starts on in every test
     signedIn();
     mockBackend();
     mockPokeApi();
@@ -227,6 +229,28 @@ describe('Navbar', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Admin' }));
 
         expect(screen.getByText('Admin Page')).toBeInTheDocument();
+    });
+
+    it('mute button turns sound off and back on, and remembers it', () => {
+        renderNavbar();
+        const button = screen.getByRole('button', { name: 'Turn sound off' });
+        expect(button).toHaveAttribute('aria-pressed', 'false');
+
+        fireEvent.click(button);
+        expect(button).toHaveAccessibleName('Turn sound on');
+        expect(button).toHaveAttribute('aria-pressed', 'true');
+        expect(localStorage.getItem(MUTE_KEY)).toBe('true');
+
+        fireEvent.click(button);
+        expect(button).toHaveAccessibleName('Turn sound off');
+        expect(localStorage.getItem(MUTE_KEY)).toBe('false');
+    });
+
+    it('mute button shows the saved setting when the page loads', () => {
+        setMuted(true);
+        renderNavbar();
+
+        expect(screen.getByRole('button', { name: 'Turn sound on' })).toHaveAttribute('aria-pressed', 'true');
     });
 });
 
