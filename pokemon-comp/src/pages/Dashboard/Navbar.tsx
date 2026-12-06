@@ -23,7 +23,7 @@ export default function Navbar(){
         <div className='relative' style={{width: '100%'}}>
             <div className={`main_nav ${menuOpen ? 'menu-open' : ''}`}>
                 <div className='logo'>
-                    <img src={Pokeball}/>
+                    <img src={Pokeball} alt="PokeComp Home"/>
                     Poke-Comp
                 </div>
                 <div className="menu_hamburger"
@@ -79,7 +79,7 @@ export default function Navbar(){
                             onClick={() => navigate('/user-settings')} 
                         >
                             <div className="user_wrapper">
-                                <img className='user_profile' src={User}/>
+                                <img className='user_profile' src={User} alt=""/>
                                 <div className="username">{username ?? '...'}</div>
                             </div>
                         </button>
